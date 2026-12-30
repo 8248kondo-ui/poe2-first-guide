@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>はじめてのPoE2</title>
+<style>
+:root{
+  --fs:20px;
+  --velvet:#17382f; --velvet2:#21493e; --velvet3:#2f5f51; --onv:#eaf3ee; --onv2:#b3cdc2;
+  --page:#edf1f2; --sheet:#fff; --ink:#1d2b2a; --ink2:#4c5f5c; --line:#cbd6d5;
+  --ruby:#bf2f4b; --emerald:#1b7f55; --sapphire:#2d5cc0; --brass:#d9ae55; --brassd:#7a5a12;
+  --menu:15.5em;
+}
+*{box-sizing:border-box}
+html{font-size:var(--fs)}
+body{margin:0;word-break:auto-phrase;background:var(--page);color:var(--ink);line-height:1.85;
+  font-family:"BIZ UDPGothic","Yu Gothic UI","Hiragino Kaku Gothic ProN",Meiryo,sans-serif}
+h1,h2,.serif{font-family:"BIZ UDPMincho","Yu Mincho","Hiragino Mincho ProN",serif;font-weight:700;line-height:1.4}
+h1{font-size:2.1rem;margin:0 0 .5rem}
+h2{font-size:1.35rem;margin:2.6rem 0 .6rem}
+h3{font-size:1.05rem;margin:0 0 .25rem}
+p{margin:.3rem 0 .9rem;max-width:38em}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.lead{font-size:1.12rem;color:var(--ink2)}
+.small{font-size:.82rem;color:var(--ink2)}
+.hide{display:none!important}
+
+/* 左のメニュー */
+#menu{position:fixed;inset:0 auto 0 0;width:var(--menu);background:var(--velvet);color:var(--onv);
+  display:flex;flex-direction:column;transition:width .28s ease;z-index:20}
+#menuTop{padding:1rem 1rem .6rem;white-space:nowrap;overflow:hidden}
+#menuTop .serif{font-size:1.15rem}
+#list{flex:1;overflow:hidden auto;padding:.2rem .5rem;margin:0;list-style:none;scrollbar-width:thin;scrollbar-color:var(--velvet3) transparent}
+#list button{display:flex;align-items:center;gap:.6rem;width:100%;border:0;background:none;text-align:left;
+  padding:.36rem .45rem;border-radius:.4rem;white-space:nowrap;overflow:hidden;font-size:.86rem;line-height:1.5}
+#list button:hover{background:var(--velvet2)}
+#list button[aria-current]{background:var(--onv);color:var(--velvet);font-weight:700}
+#list .n{flex:none;width:1.7rem;height:1.7rem;border-radius:50%;display:grid;place-items:center;font-size:.76rem;
+  border:1.5px solid var(--velvet3)}
+#list .seen .n{background:var(--brass);border-color:var(--brass);color:#2b2005}
+#menuBottom{padding:.6rem .8rem .8rem;border-top:1px solid var(--velvet2);white-space:nowrap;overflow:hidden;font-size:.78rem}
+#menuBottom button{border:1px solid var(--velvet3);background:none;border-radius:.35rem;padding:.1rem .55rem;margin:.15rem .1rem}
+#menuBottom button.on{background:var(--onv);color:var(--velvet)}
+#pull{position:absolute;right:-2.1rem;top:50%;transform:translateY(-50%);width:2.1rem;height:6.6rem;border:0;
+  background:var(--velvet);color:var(--onv);border-radius:0 .7rem .7rem 0;writing-mode:vertical-rl;font-size:.76rem;
+  display:grid;place-items:center;letter-spacing:.08em}
+#pull:hover{background:var(--velvet3)}
+main{margin-left:var(--menu);padding:2.4rem 3.4rem 6.5rem 4.4rem;transition:margin-left .28s ease}
+main>section{max-width:60rem;margin:0 auto}
+.shut #menu{width:3.2rem}
+.shut main{margin-left:3.2rem}
+.shut #menuTop,.shut #menuBottom,.shut #list .t{visibility:hidden}
+.shut #menuTop{height:1rem;padding:0}.shut #menuBottom{height:0;padding:0;border:0}
+.shut #list{padding:.2rem .3rem}
+
+/* 下の「前へ・次へ」 */
+#foot{position:fixed;right:1.4rem;bottom:1rem;display:flex;gap:.5rem;z-index:15}
+#foot button{box-shadow:0 0 0 4px var(--page);border:1.5px solid var(--velvet);background:var(--sheet);color:var(--velvet);border-radius:2rem;padding:.35rem 1.2rem;font-weight:700}
+#foot #next{background:var(--velvet);color:var(--onv)}
+#foot button:disabled{opacity:.35;cursor:default}
+
+/* 言葉の説明(押すと出る) */
+dfn{font-style:normal;border-bottom:2px dotted var(--emerald);cursor:pointer}
+dfn:hover{background:#d8ebe2}
+.stage dfn{border-color:var(--brass)}.stage dfn:hover{background:var(--velvet3)}
+#pop{position:absolute;z-index:30;max-width:20rem;background:var(--ink);color:#fff;padding:.7rem 1rem;border-radius:.5rem;font-size:.88rem;line-height:1.7}
+#pop b{color:var(--brass);display:block}
+
+.stage{background:var(--velvet);color:var(--onv);border-radius:1.1rem;padding:1.4rem 1.6rem;margin:1.2rem 0}
+.stage .small{color:var(--onv2)}
+.ask{border-left:.4rem solid var(--brass);padding:.2rem 0 .2rem 1rem;margin:2.4rem 0 0;font-size:1.08rem;max-width:36em}
+.ask b{display:block;font-size:.82rem;color:var(--brassd)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem 2.4rem}
+.pick{display:flex;flex-wrap:wrap;gap:.45rem;margin:.6rem 0 1rem}
+.pick button{border:1.5px solid var(--line);background:var(--sheet);border-radius:2rem;padding:.2rem 1rem}
+.pick button[aria-pressed=true]{background:var(--velvet);border-color:var(--velvet);color:var(--onv)}
+.stage .pick button{background:none;border-color:var(--velvet3)}
+.stage .pick button[aria-pressed=true]{background:var(--onv);color:var(--velvet)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem;line-height:1.65;margin:.5rem 0 1rem}
+th,td{text-align:left;padding:.5rem .8rem .5rem 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.82rem;color:var(--ink2);font-weight:400}
+td:first-child{font-weight:700;min-width:8em}
+kbd{font:inherit;font-weight:700;display:inline-block;min-width:2.1em;text-align:center;background:var(--sheet);border:1.5px solid var(--ink2);
+  border-bottom-width:4px;border-radius:.4rem;padding:0 .5em;line-height:1.6}
+.steps{list-style:none;padding:0;margin:1rem 0;counter-reset:s}
+.steps>li{counter-increment:s;position:relative;padding:0 0 1.1rem 3rem}
+.steps>li:before{content:counter(s);position:absolute;left:0;top:.1rem;width:2rem;height:2rem;border-radius:50%;background:var(--velvet);color:var(--onv);display:grid;place-items:center;font-weight:700}
+.steps>li:not(:last-child):after{content:"";position:absolute;left:.95rem;top:2.3rem;bottom:0;border-left:2px solid var(--line)}
+.steps p{margin:0}
+
+/* 表紙 */
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:2rem;align-items:center;padding:2.2rem 2.4rem}
+.hero h1{font-size:2.7rem}
+.hero .lead{color:var(--onv2)}
+.hero svg{width:100%;height:auto}
+
+/* キャラ */
+.chars{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1.6rem;align-items:start}
+#tri{width:100%;height:auto;display:block}
+#tri .c{cursor:pointer}
+#tri .c circle{fill:var(--velvet2);stroke:var(--onv2);stroke-width:2}
+#tri .c:hover circle{fill:var(--velvet3)}
+#tri .c path{fill:none;stroke:var(--onv);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#tri .c text,#tree text{paint-order:stroke;stroke:var(--velvet);stroke-width:7px;stroke-linejoin:round}
+#tri .c text{fill:var(--onv);font-size:17px;text-anchor:middle}
+#tri .c.dim{opacity:.28}
+#tri .c.on circle{fill:var(--onv);stroke:var(--brass);stroke-width:5}
+#tri .c.on path{stroke:var(--velvet)}
+#tri .c:focus{outline:none}#tri .c:focus-visible circle{stroke:var(--brass);stroke-width:5}
+#cd h2{margin:0;font-size:1.6rem}
+#cd dl{margin:.8rem 0 0;font-size:.92rem}#cd dt{color:var(--onv2);font-size:.8rem;margin-top:.55rem}#cd dd{margin:0}
+.bar{display:grid;grid-template-columns:4em 1fr;align-items:center;gap:.6rem;font-size:.82rem}
+.bar i{display:block;height:.6rem;border-radius:.3rem}
+
+/* ジェムの実験 */
+.holes{display:flex;align-items:center;gap:0;margin:.4rem 0 .8rem}
+.holes .g{width:7rem;text-align:center;font-size:.8rem;line-height:1.35}
+.holes .g svg{width:4.6rem;height:4.6rem;display:block;margin:auto}
+.holes .wire{width:.8rem;border-top:3px solid var(--brass);margin-bottom:1.3rem}
+.holes .hole{width:6.6rem;text-align:center;font-size:.76rem;line-height:1.35;border:0;background:none;padding:0;min-height:5.7rem}
+.holes .hole i{display:grid;place-items:center;width:3.5rem;height:3.5rem;margin:.3rem auto .35rem;border-radius:50%;border:3px solid var(--brass);background:#0d251e}
+.holes .hole svg{width:2.4rem;height:2.4rem}
+#cv{width:100%;height:auto;display:block;border-radius:.7rem;background:#0f2a22}
+#sups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15.5rem),1fr));gap:.5rem;margin:.3rem 0 .9rem}
+#sups button{display:flex;gap:.6rem;align-items:center;text-align:left;border:1.5px solid var(--velvet3);background:none;border-radius:.6rem;padding:.45rem .7rem;font-size:.86rem;line-height:1.5}
+#sups button:hover{background:var(--velvet2)}
+#sups button[aria-pressed=true]{background:var(--onv);color:var(--velvet);border-color:var(--onv)}
+#sups button.no{border-style:dashed;color:var(--onv2)}
+#sups svg{width:1.9rem;height:1.9rem;flex:none}#sups .no svg{opacity:.35}
+.labtop{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;align-items:center}
+#say{flex:1 1 15rem;margin:0;font-size:.9rem;line-height:1.7;min-height:6.8em;display:flex;align-items:center}
+.gemrow{display:flex;gap:1rem;align-items:flex-start}.gemrow>svg{width:3.2rem;height:3.2rem;flex:none}
+.tag{display:inline-block;border:1px solid var(--line);background:var(--sheet);border-radius:.3rem;padding:0 .45em;margin:.1em .2em .1em 0;font-size:.8rem;font-weight:400;white-space:nowrap}
+
+/* 画面の見かた */
+#hud{width:100%;height:auto;display:block}
+#hud .h{cursor:pointer}#hud .h .ring{fill:none;stroke:var(--brass);stroke-width:3;opacity:.55}
+#hud .h:hover .ring,#hud .h.on .ring,#hud .h:focus-visible .ring{opacity:1;stroke-width:6}#hud .h:focus{outline:none}
+#hudSay{min-height:5.6em}
+
+.item{border:2px solid;background:#101513;color:#fff;padding:.5rem .9rem .7rem;border-radius:.3rem;font-size:.84rem;line-height:1.6}
+.item b{display:block;font-size:1.02rem}
+.items{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;margin:1rem 0}
+
+#tree{width:100%;height:auto;display:block}
+#tree .p{cursor:pointer}#tree .p circle{fill:var(--velvet2);stroke:var(--velvet3);stroke-width:4}
+#tree .p.can circle{stroke:var(--onv2)}#tree .p.on circle{fill:var(--brass);stroke:var(--onv)}
+#tree .p:focus{outline:none}#tree .p:focus-visible circle{stroke:#fff;stroke-width:6}
+#tree text{fill:var(--onv);font-size:15px;text-anchor:middle;pointer-events:none}
+#tree line{stroke:var(--velvet3);stroke-width:5}#tree line.on{stroke:var(--brass)}
+
+.todo{list-style:none;padding:0}
+.todo label{display:grid;grid-template-columns:1.9rem 1fr;gap:.7rem;padding:.65rem 0;border-bottom:1px solid var(--line);cursor:pointer}
+.todo input{width:1.5rem;height:1.5rem;margin:.25rem 0 0;accent-color:var(--emerald)}
+.todo input:checked+span{color:var(--ink2)}.todo input:checked+span b{text-decoration:line-through}
+.words{columns:2;column-gap:2.6rem;margin:1rem 0}.words div{break-inside:avoid;padding:.45rem 0;border-bottom:1px solid var(--line)}
+.words dt{font-weight:700}.words dd{margin:0;font-size:.92rem}
+
+/* 章のまとまり */
+#list .grp button{font-weight:700;font-size:.82rem;color:var(--onv2);padding:.5rem .45rem .3rem;gap:.5rem}
+#list .grp button:before{content:"";flex:none;width:.5rem;height:.5rem;border-right:2.5px solid;border-bottom:2.5px solid;transform:rotate(-45deg);margin:0 .35rem;transition:transform .2s}
+#list .grp button[aria-expanded=true]:before{transform:rotate(45deg)}
+#list li.fold{display:none}
+.shut #list .grp{border-top:1.5px solid var(--velvet3);margin:.4rem .3rem;height:0;overflow:hidden}.shut #list .grp button{visibility:hidden}
+.shut #list li.fold{display:block}.shut #list{scrollbar-width:none}
+#side .todo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));column-gap:2.4rem;margin:.4rem 0}#side h2{margin:1.6rem 0 0}
+.qa{margin:1rem 0;border-top:1px solid var(--line)}
+.qa details{border-bottom:1px solid var(--line)}
+.qa summary{cursor:pointer;font-weight:700;padding:.6rem 0}
+.qa summary:hover{color:var(--emerald)}
+.qa details>div{padding:0 0 .5rem 1.2rem}
+main ol:not(.steps) li,main ul:not(.todo) li{margin:.2rem 0;max-width:38em}
+.src{font-size:.78rem;color:var(--ink2);margin-top:2.6rem;max-width:none}.src a{color:var(--emerald)}
+.rng{display:grid;grid-template-columns:11em 1fr 6em;gap:1rem;align-items:center;margin:.5rem 0;font-size:.92rem}
+.rng input{width:100%;accent-color:var(--brass)}
+.rbar{height:1.6rem;border-radius:.8rem;background:#0d251e;overflow:hidden;margin-top:1rem}.rbar i{display:block;height:100%;background:#d8475f;transition:width .2s}
+@media(max-width:900px){.rng{grid-template-columns:1fr auto}.rng input{grid-row:2;grid-column:1/-1}}
+@media(max-width:900px){
+  body{word-break:normal;overflow-wrap:anywhere}
+  main{padding:1.4rem 1rem 6rem 3rem;margin-left:3.2rem}
+  body:not(.shut) #menu{box-shadow:0 0 0 100vw rgba(10,25,20,.55)}
+  .hero,.two,.chars{grid-template-columns:minmax(0,1fr)}.items{grid-template-columns:1fr 1fr}.words{columns:1}.holes{flex-wrap:wrap}
+  .hero h1{font-size:2rem}.stage{padding:1rem}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<nav id="menu" aria-label="目次">
+  <div id="menuTop"><div class="serif">はじめてのPoE2</div></div>
+  <ol id="list"></ol>
+  <div id="menuBottom">
+    <div>文字 <button data-fs="17">小</button><button data-fs="20">中</button><button data-fs="24">大</button></div>
+    <button id="full">全画面にする</button>
+    <button id="reset">最初の状態に戻す</button>
+    <div style="color:var(--onv2);margin-top:.3rem">← → で移動、M で開閉</div>
+  </div>
+  <button id="pull" aria-expanded="true">とじる</button>
+</nav>
+<main>
+
+<section id="start" data-g="はじめに" data-t="どんなゲーム？">
+  <div class="stage hero">
+    <div>
+      <h1>光る石をはめて、<br>自分だけの技を作る</h1>
+      <p class="lead">Path of Exile 2（パス オブ エグザイル 2）は、敵を倒して、拾った物で強くなっていくゲームです。</p>
+    </div>
+    <div id="heroGem"></div>
+  </div>
+  <p class="lead">略して「PoE2（ピーオーイーツー）」。ゲームに慣れていなくても、やることは3つのくり返しです。</p>
+  <ol class="steps">
+    <li><h3>冒険に出て、敵を倒す</h3><p>キャラを上から見下ろす画面で動かします。</p></li>
+    <li><h3>落ちた物を拾う</h3><p>武器や服、技のもとになる石「ジェム」が落ちます。</p></li>
+    <li><h3>身につけて、強くなる</h3><p>強くなったら、もっと先へ進めます。</p></li>
+  </ol>
+  <h2>先に知っておくと安心なこと</h2>
+  <div class="two">
+    <div><h3>無料で遊べる</h3><p>基本プレイは無料です。お金を払わなくても物語を最後まで遊べます。</p></div>
+    <div><h3>やられても大丈夫</h3><p>物語の間は、やられても近くの<dfn>チェックポイント</dfn>からやり直せます。何回でもOKです。</p></div>
+    <div><h3>全部覚えなくていい</h3><p>覚えることが多いゲームです。最初は「動く・よける・攻撃する・回復する」だけで進めます。</p></div>
+    <div><h3>ちょっと怖い絵が出る</h3><p>暗い世界のお話で、血や怪物が出てきます。対象年齢は18才以上（CERO Z）です。</p></div>
+  </div>
+</section>
+
+<section id="screen" data-t="画面の見かた">
+  <h1>画面の見かた</h1>
+  <p class="lead">光っている丸を押すと、説明が出ます。まず見るのは左下の赤い玉だけで十分です。</p>
+  <div class="stage">
+    <svg id="hud" viewBox="0 0 900 470" role="group" aria-label="ゲーム画面の見取り図"></svg>
+    <div id="hudSay" aria-live="polite"></div>
+    <p class="small" style="margin:0">説明用のかんたんな絵です。実際の画面とは形や位置が少し違います。</p>
+  </div>
+</section>
+
+<section id="move" data-t="動かしかた">
+  <h1>動かしかた</h1>
+  <p class="lead">最初に覚えるのは4つだけ。残りは遊びながらで間に合います。</p>
+  <div class="pick" id="dev"><button data-d="ps" aria-pressed="true">PS5 コントローラー</button><button data-d="pc" aria-pressed="false">PC キーボードとマウス</button></div>
+  <div data-dev="ps">
+    <table><tr><th>やること</th><th>ボタン</th><th>ひとこと</th></tr>
+    <tr><td>動く</td><td><kbd>左スティック</kbd></td><td>行きたい方向へたおす</td></tr>
+    <tr><td>よける</td><td><kbd>○</kbd></td><td>ころがってよける。押したままで走る</td></tr>
+    <tr><td>攻撃する</td><td><kbd>R1</kbd></td><td>最初の基本の攻撃</td></tr>
+    <tr><td>回復する</td><td><kbd>十字キー 左</kbd></td><td>赤い玉が減ったら押す</td></tr></table>
+    <h2>慣れてきたら</h2>
+    <table>
+    <tr><td>拾う・話す・開ける</td><td><kbd>×</kbd></td><td></td></tr>
+    <tr><td>ねらう</td><td><kbd>右スティック</kbd></td><td>攻撃の向きを決める</td></tr>
+    <tr><td>ほかの技</td><td><kbd>□</kbd> <kbd>△</kbd> <kbd>L1</kbd> <kbd>R2</kbd></td><td>手に入れた技を好きなボタンに入れる</td></tr>
+    <tr><td>もう1組の技</td><td><kbd>L2</kbd> を押しながら</td><td>ボタンが足りなくなったら使う</td></tr>
+    <tr><td>マナを回復</td><td><kbd>十字キー 右</kbd></td><td>青い玉が減ったら</td></tr>
+    <tr><td>地図を重ねる</td><td><kbd>十字キー 下</kbd></td><td></td></tr>
+    <tr><td>持ち物・技などのメニュー</td><td><kbd>タッチパッド</kbd> 長押し</td><td>輪のメニューが開く</td></tr>
+    <tr><td>ひと休み</td><td><kbd>OPTIONS</kbd></td><td></td></tr></table>
+    <p class="small">最初の設定のときの配置です（1.0の情報サイトより）。違っていたら、ゲームの設定画面の表示に合わせてください。</p>
+  </div>
+  <div data-dev="pc" class="hide">
+    <table><tr><th>やること</th><th>キー</th><th>ひとこと</th></tr>
+    <tr><td>動く</td><td><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></td><td>上・左・下・右</td></tr>
+    <tr><td>よける</td><td><kbd>スペース</kbd></td><td>ころがってよける。押したままで走る</td></tr>
+    <tr><td>攻撃する</td><td><kbd>左クリック</kbd></td><td>マウスの矢印のほうへ攻撃</td></tr>
+    <tr><td>回復する</td><td><kbd>1</kbd></td><td>赤い玉が減ったら押す</td></tr></table>
+    <h2>慣れてきたら</h2>
+    <table>
+    <tr><td>ほかの技</td><td><kbd>右クリック</kbd> <kbd>Q</kbd> <kbd>E</kbd> <kbd>R</kbd> <kbd>T</kbd> <kbd>F</kbd></td><td>手に入れた技を好きなキーに入れる</td></tr>
+    <tr><td>マナを回復</td><td><kbd>2</kbd></td><td>青い玉が減ったら</td></tr>
+    <tr><td>地図を重ねる</td><td><kbd>Tab</kbd></td><td></td></tr>
+    <tr><td>落ちた物の名前を出す</td><td><kbd>Alt</kbd></td><td>押している間だけ</td></tr>
+    <tr><td>持ち物</td><td><kbd>I</kbd></td><td></td></tr>
+    <tr><td>技（ジェム）</td><td><kbd>G</kbd></td><td></td></tr>
+    <tr><td>パッシブツリー</td><td><kbd>P</kbd></td><td></td></tr></table>
+    <p class="small">移動を「WASD」にしたときの、最初の配置です。マウスのクリックで歩く設定も選べます。</p>
+  </div>
+  <h2>戦いのコツは「よける」</h2>
+  <p>敵が大きく振りかぶったら、攻撃をやめてころがります。欲ばらずに「よけて、1回攻撃」で十分です。</p>
+  <p>走っている間に攻撃を受けると、転んでしまいます。敵の近くでは、短く押してころがるだけにします。</p>
+</section>
+
+<section id="chars" data-t="キャラクター">
+  <h1>キャラクターを選ぶ</h1>
+  <p class="lead">選べるのは10人。まず「どう戦いたいか」で選ぶと、ぴったりの人が残ります。</p>
+  <div class="pick" id="want"></div>
+  <div class="stage chars">
+    <div><svg id="tri" viewBox="0 0 640 600" role="group" aria-label="キャラクターの配置図"></svg>
+    <p class="small" style="margin:.4rem 0 0">角に近いほど、その力が得意です。角と角の間にいる人は、2つを合わせ持ちます。</p></div>
+    <div id="cd" aria-live="polite"></div>
+  </div>
+  <h2>3つの力</h2>
+  <div class="two" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr))">
+    <div class="gemrow"><span data-gem="r"></span><div><h3>筋力</h3><p>力持ち。重い武器と、かたい鎧。</p></div></div>
+    <div class="gemrow"><span data-gem="g"></span><div><h3>器用さ</h3><p>すばやい。弓や槍、よける服。</p></div></div>
+    <div class="gemrow"><span data-gem="b"></span><div><h3>知性</h3><p>かしこい。魔法と、体を包むバリア。</p></div></div>
+  </div>
+  <p>選んだキャラで使える技が完全に決まるわけではありません。武器と力の数字が足りれば、ほかの人の技も使えます。</p>
+  <h2>途中で「上級職」になれる</h2>
+  <p>物語を進めて試練をクリアすると、<dfn>アセンダンシー</dfn>という上級職を1つ選べます。1つ目の試練は2章です。最初に選ぶときは気にしなくて大丈夫です。</p>
+</section>
+
+<section id="skill" data-t="スキルジェム">
+  <h1>スキルジェムは「技の石」</h1>
+  <div class="stage gemrow" style="align-items:center"><span data-gem="b" data-big></span>
+    <p class="lead" style="color:var(--onv);margin:0">石を1つ持つと、技が1つ使えるようになります。火の玉も、弓の技も、仲間を呼ぶ技も、ぜんぶ石です。</p></div>
+  <h2>技を手に入れるまで</h2>
+  <ol class="steps">
+    <li><h3>「スキルジェムの原石」を拾う</h3><p>敵が落としたり、お願いごとのお礼でもらえたりします。まだ何の技でもない石です。</p></li>
+    <li><h3>原石を使って、技を選ぶ</h3><p>一覧から好きな技を1つ選ぶと、その技の石になります。ゲームではこれを「彫刻」と呼びます。</p></li>
+    <li><h3>ボタンに入れて、使う</h3><p>技を使うと、青い玉の<dfn>マナ</dfn>が減ります（減らない技もあります）。</p></li>
+    <li><h3>もっとレベルの高い原石で、育てる</h3><p>技は使うだけでは育ちません。レベルの高い原石を使うと、今の技のレベルを上げられます。</p></li>
+  </ol>
+  <h2>どんな技がある？</h2>
+  <p>種類を押すと、しぼりこめます。</p>
+  <div class="pick" id="skf"></div>
+  <div class="tw"><table id="skt"></table></div>
+  <h2>「タグ」は技の種類の札</h2>
+  <p>技の説明には <span class="tag">投射物</span><span class="tag">火</span><span class="tag">範囲効果</span> のような札が付いています。次に出てくるサポートジェムは、この札が合う技に付けると働きます。</p>
+  <div class="two">
+    <div><h3><span class="tag">スペル</span> 魔法</h3><p>杖などで唱える技。武器の攻撃力は基本的に関係ありません。</p></div>
+    <div><h3><span class="tag">アタック</span> 武器の攻撃</h3><p>武器でたたく・射る技。強い武器を持つほど強くなります。</p></div>
+    <div><h3><span class="tag">投射物</span> 飛ぶもの</h3><p>矢や火の玉のように、飛んでいく技。</p></div>
+    <div><h3><span class="tag">範囲効果</span> まとめて当たる</h3><p>爆発のように、広い場所に当たる技。</p></div>
+    <div><h3><span class="tag">持続時間</span> しばらく残る</h3><p>決まった時間だけ続く技。</p></div>
+    <div><h3><span class="tag">ミニオン</span> 仲間を呼ぶ</h3><p>呼んだ仲間が、かわりに戦います。</p></div>
+  </div>
+  <h2>困ったとき</h2>
+  <div class="two">
+    <div><h3>技が使えない</h3><p>持っている武器が合っていないかもしれません。弓の技には弓が要ります。青い玉が空のときも使えません。</p></div>
+    <div><h3>違う技を選んでしまった</h3><p>町にいる、フードをかぶった人物にゴールドを払うと、石を同じレベルの原石に戻せます。</p></div>
+  </div>
+</section>
+
+<section id="support" data-t="サポートジェム">
+  <h1>サポートジェムは「技のトッピング」</h1>
+  <p class="lead">アイスクリームが技なら、サポートジェムはトッピング。それだけでは技になりませんが、付けると技が変わります。</p>
+  <div class="stage">
+    <h2 style="margin-top:0">付けて、くらべてみよう</h2>
+    <div class="pick" id="labSk"></div>
+    <div class="labtop"><div class="holes" id="holes"></div><p id="say" aria-live="polite"></p></div>
+    <div id="sups"></div>
+    <canvas id="cv" width="1000" height="330" role="img" aria-label="選んだ技が飛んでいく様子"></canvas>
+    <div class="pick" style="margin:1rem 0 0"><button id="orb">穴を1つ増やす</button><button id="clr">全部はずす</button><button id="pause">動きを止める</button></div>
+    <p class="small" style="margin:.8rem 0 0">動きは説明用の絵です。変化が見えるように、実際より大げさにしています。</p>
+  </div>
+  <h2>付けかたの決まり</h2>
+  <ol class="steps">
+    <li><h3>「サポートジェムの原石」から作る</h3><p>原石を使って、付けたいサポートを選びます。</p></li>
+    <li><h3>技の石の「穴」にはめる</h3><p>最初の穴は2つ。<dfn>宝飾職人のオーブ</dfn>を使うと、最大5つまで増えます。</p></li>
+    <li><h3>札（タグ）が合うものを選ぶ</h3><p>「飛ぶものを増やす」サポートは、飛ばない技には効きません。</p></li>
+    <li><h3>力の数字が要る</h3><p>サポート1つにつき、筋力・器用さ・知性のどれかが5ほど必要です。足りないと、そのサポートだけが働きません。</p></li>
+  </ol>
+  <h2>よく使うサポート</h2>
+  <p>強くなるかわりに、少し弱くなる所がある物も多いです。「代わりに」も見て選びます。</p>
+  <div class="tw"><table id="spt"></table></div>
+  <div class="two">
+    <div><h3>同じサポートを2つの技に付けていい？</h3><p>はい。別の技になら、同じサポートを付けられます（一部の特別な物は1つだけ）。</p></div>
+    <div><h3>名前の「I・II・III」って？</h3><p>同じ系統の段階です。数字が大きいほど、効果が強いか、働きが少し変わります。1つの技に同じ系統を重ねることはできません。</p></div>
+  </div>
+</section>
+
+<section id="spirit" data-t="スピリットの技">
+  <h1>スピリットは「つけっぱなしの技」の枠</h1>
+  <p class="lead">ボタンを押して使う技のほかに、オンにしておくだけで働き続ける技があります。その枠が<dfn>スピリット</dfn>です。</p>
+  <div class="two">
+    <div><h3>ふつうの技</h3><p>ボタンを押すたびに使う。<br>使うとマナが減って、また戻る。</p></div>
+    <div><h3>スピリットの技</h3><p>一度オンにすると、ずっと働く。<br>オンの間、枠を使ったままになる。</p></div>
+  </div>
+  <div class="stage">
+    <h3>例：枠が60あるとき</h3>
+    <div class="pick" id="spk"></div>
+    <div style="height:1.5rem;border-radius:.75rem;background:#0d251e;overflow:hidden"><i id="spb" style="display:block;height:100%;width:0;background:var(--brass);transition:width .3s"></i></div>
+    <p id="sps" style="margin:.6rem 0 0" aria-live="polite"></p>
+    <p class="small" style="margin:0">使う枠の数は説明用の例です。</p>
+  </div>
+  <h2>いつから使える？</h2>
+  <p>最初の枠は0です。1章の途中の強敵を倒すと、枠が30もらえて、「スピリットジェムの原石」も手に入ります。それまでは忘れていて大丈夫です。</p>
+  <h2>どんな技がある？</h2>
+  <table>
+    <tr><td>ヘラルドオブアッシュ<br>ヘラルドオブアイス<br>ヘラルドオブサンダー</td><td>火・氷・雷の力をまとい、攻撃を助ける</td></tr>
+    <tr><td>ずっといる仲間</td><td>スケルトンなど。倒されても、時間がたつと戻ってくる</td></tr></table>
+</section>
+
+<section id="gear" data-t="武器と服">
+  <h1>武器と服をえらぶ</h1>
+  <p class="lead">敵が落とした物を身につけると強くなります。名前の色で、だいたいの良さがわかります。</p>
+  <div class="items">
+    <div class="item" style="border-color:#c8c8c8"><b style="color:#e4e4e4">ノーマル</b>白。特別な効果なし</div>
+    <div class="item" style="border-color:#8888ff"><b style="color:#a3a3ff">マジック</b>青。効果が2つまで</div>
+    <div class="item" style="border-color:#e6e65a"><b style="color:#ffff77">レア</b>黄色。効果が6つまで</div>
+    <div class="item" style="border-color:#c9702f"><b style="color:#ee9250">ユニーク</b>オレンジ。決まった特別な効果</div>
+  </div>
+  <p>色が上でも、いつも強いとは限りません。レベルの高い白い武器が、低い黄色の武器に勝つこともあります。</p>
+  <h2>最初に見るのは2つだけ</h2>
+  <div class="two">
+    <div><h3>武器は「攻撃の数字」</h3><p>弓や剣で戦う人は、今より数字が大きい武器に持ちかえます。魔法で戦う人は、魔法を強くする効果が付いた杖をさがします。</p></div>
+    <div><h3>服は「ライフ」と「耐性」</h3><p><dfn>ライフ</dfn>が増える物と、火・冷気・雷の<dfn>耐性</dfn>が付いた物が大事です。</p></div>
+  </div>
+  <h2>守りかたは3種類</h2>
+  <table><tr><th>名前</th><th>しくみ</th><th>たとえると</th></tr>
+    <tr><td>アーマー</td><td>たたかれたときのダメージを減らす</td><td>かたい鎧</td></tr>
+    <tr><td>回避力</td><td>攻撃そのものが外れやすくなる</td><td>ひらりとよける服</td></tr>
+    <tr><td>エナジーシールド</td><td>ライフより先に減る。少し休むと戻る</td><td>体を包むバリア</td></tr></table>
+  <h2>装備を強くする石「オーブ」</h2>
+  <table><tr><th>名前</th><th>使うと</th></tr>
+    <tr><td>変成のオーブ</td><td>白い装備が青になり、効果が1つ付く</td></tr>
+    <tr><td>増強のオーブ</td><td>青い装備に効果が1つ増える</td></tr>
+    <tr><td>王者のオーブ</td><td>青い装備が黄色になり、効果が1つ増える</td></tr>
+    <tr><td>高貴なオーブ</td><td>黄色い装備に効果が1つ増える。人との取引でも使うので、最初は取っておくのがおすすめ</td></tr></table>
+  <p class="small">付く効果は、どれもランダムです。</p>
+</section>
+
+<section id="flask" data-t="回復のびん">
+  <h1>回復のびん「フラスコ」</h1>
+  <p class="lead">飲むと回復する、くり返し使えるびんです。なくならないので、遠慮なく使います。</p>
+  <div class="two">
+    <div class="gemrow"><span data-bin="#d8475f"></span><div><h3>ライフフラスコ</h3><p>赤い玉（体力）を回復。いちばん大事なボタンです。</p></div></div>
+    <div class="gemrow"><span data-bin="#5583dd"></span><div><h3>マナフラスコ</h3><p>青い玉（技を使う力）を回復。</p></div></div>
+  </div>
+  <h2>からになったら</h2>
+  <p>敵を倒すと少しずつたまります。<dfn>チェックポイント</dfn>や井戸に行けば満タンです。</p>
+  <h2>チャームは自動のお守り</h2>
+  <p>ベルトに付ける小さなお守りです。たとえば「解凍のチャーム」は、凍らされたときに自動で働きます。ボタンは要りません。</p>
+  <h2>困った状態のなまえ</h2>
+  <p>敵の攻撃で、こうなることがあります。自分の攻撃で敵をこうすることもできます。</p>
+  <table>
+    <tr><td>発火</td><td>燃えて、しばらくダメージを受け続ける</td></tr>
+    <tr><td>冷却</td><td>寒くて、動きが遅くなる</td></tr>
+    <tr><td>凍結</td><td>凍って、少しの間動けない</td></tr>
+    <tr><td>感電</td><td>受けるダメージが増える</td></tr>
+    <tr><td>毒</td><td>じわじわダメージを受ける</td></tr>
+    <tr><td>出血</td><td>血が出て、じわじわダメージを受ける</td></tr></table>
+</section>
+
+<section id="passive" data-t="パッシブツリー">
+  <h1>パッシブツリーは「成長の道」</h1>
+  <p class="lead">レベルが1上がるごとに1ポイントもらえて、道を1つ進めます。本物は星空のように大きいので、小さな見本で練習しましょう。</p>
+  <div class="stage">
+    <p style="margin:0">つながっている丸を押すと取れます。もう一度押すと戻せます。<b id="ptLeft"></b></p>
+    <svg id="tree" viewBox="0 0 800 400" role="group" aria-label="練習用の小さなツリー"></svg>
+    <p id="ptSay" style="margin:0" aria-live="polite"></p>
+    <p class="small" style="margin:.4rem 0 0">形も効果も、練習用に作った見本です。</p>
+  </div>
+  <h2>迷わない取りかた</h2>
+  <ol class="steps">
+    <li><h3>大きい丸を目標にする</h3><p>大きい丸は効果が強めです。そこへ向かう道を選びます。</p></li>
+    <li><h3>自分の技に合うものを選ぶ</h3><p>弓の人は「投射物」、魔法の人は「スペル」など、同じ言葉をさがします。</p></li>
+    <li><h3>攻撃と守りを両方</h3><p>やられやすいと感じたら、守りの丸も取ります。</p></li>
+  </ol>
+  <p>間違えても、町で<dfn>ゴールド</dfn>を払えば1つずつ戻せます。</p>
+</section>
+
+<section id="together" data-t="一緒に遊ぶ">
+  <h1>一緒に遊ぶ</h1>
+  <p class="lead">オンラインなら最大6人。PS5とPCのように、違う機械どうしでも一緒に遊べます。</p>
+  <div class="two">
+    <div><h3>離れた場所から</h3><p>それぞれのPS5やPCで入り、パーティ（仲間の組）を作って招待します。</p></div>
+    <div><h3>同じ部屋で</h3><p>1台を2人で遊べます。画面は分かれず、同じ画面に2人が出ます。コントローラーが2つ要ります。</p></div>
+  </div>
+  <h2>始める前にそろえること</h2>
+  <ol class="steps">
+    <li><h3>同じ「リーグ」でキャラを作る</h3><p><dfn>リーグ</dfn>が違うと、一緒に遊べません。キャラを作る画面で声をかけ合いましょう。</p></li>
+    <li><h3>「ソロ専用（SSF）」は選ばない</h3><p>1人用の決まりなので、仲間と組めません。</p></li>
+    <li><h3>同じくらい進んだキャラを使う</h3><p>教える人も新しいキャラで始めると、同じ速さで楽しめます。</p></li>
+  </ol>
+  <h2>2人のときに変わること</h2>
+  <div class="two">
+    <div><h3>落ちた物はみんなの物</h3><p>落ちた物は共通です。「この人の分」と取っておく設定があるので、最初にリーダーが決めておくと安心です。</p></div>
+    <div><h3>ゴールドは1人ずつ</h3><p>お金の取り合いにはなりません。</p></div>
+    <div><h3>敵は少しタフになる</h3><p>人数が増えると、敵の体力も増えます。</p></div>
+    <div><h3>役割を分けると楽</h3><p>1人が前で敵を引きつけ、もう1人が後ろから攻撃すると戦いやすくなります。</p></div>
+  </div>
+  <p class="ask"><b>決めておこう</b>「ちょっと待って」の合図。立ち止まっていい、と先に約束しておくと気楽です。</p>
+</section>
+
+<section id="first" data-t="最初の冒険">
+  <h1>最初の冒険でやること</h1>
+  <p class="lead">終わったらチェックを付けます。急がなくて大丈夫です。</p>
+  <ul class="todo" id="todo"></ul>
+  <button id="todoClr" style="border:1.5px solid var(--line);background:var(--sheet);border-radius:2rem;padding:.2rem 1rem">チェックを全部はずす</button>
+  <h2>物語は全部で6章</h2>
+  <p>最初の章の町は「クリアフェルの野営地」、章の最後に待つのは「ジオノール伯爵」です。6章まで終わると、くり返し遊べる新しい冒険が始まります。</p>
+  <p>途中でこまったら、左の「物語でこまったら」を開きます。</p>
+</section>
+
+<section id="stuck" data-g="物語でこまったら" data-t="こまったときは">
+  <h1>こまったときに見るページ</h1>
+  <p class="lead">近いものを押すと、答えが開きます。</p>
+<div class="qa"><details><summary>どこへ行けばいいかわからない</summary><div><p>地図に出ている行き先の印へ向かいます。地図の暗い所を全部うめる必要はありません。次の章へ進む前に、世界地図に「＋」の印が残っていないかだけ見ます。寄り道のごほうびの場所です。</p></div></details><details><summary>急に敵が痛くなった</summary><div><p>まず<dfn>耐性</dfn>を見ます。章が進むたびに、火・冷気・雷の耐性が下がるためです。くわしくは「耐性のしくみ」へ。</p></div></details><details><summary>回復が追いつかない</summary><div><p>びんが古いのかもしれません。町の店で、今のレベルに合うフラスコに買いかえます。</p></div></details><details><summary>走っていると転ばされる</summary><div><p>回避ボタンを押したまま走っているときに攻撃を受けると、大きく転びます。敵の近くでは短く押して、ころがるだけにします。</p></div></details><details><summary>最初の章のボス「ジオノール伯爵」に勝てない</summary><div><p>冷気の攻撃が多い相手です。先に「クリアフェル」のベイラを倒して冷気耐性+10%をもらい、ベルトに「解凍のチャーム」（レベル12から）を付けていきます。</p></div></details><details><summary>5章のボス「ルメリウス」に勝てない</summary><div><p>雷と火の耐性を70%近くまで上げます。トパーズの指輪が雷、ルビーの指輪が火です。レベルは60くらいが目安。一度倒すと全回復して後半が始まるので、びんを前半で使い切らないようにします。後半の光線の間は、よけることだけ考えます。</p></div></details><details><summary>拾った装備が着られない</summary><div><p>必要なレベルか、筋力・器用さ・知性が足りません。足りない力は、パッシブツリーの途中の小さな丸（+5）でも補えます。</p></div></details><details><summary>着がえたのに強くならない</summary><div><p>赤く表示されている装備をさがします。前の装備に付いていた筋力などが、ぬいだときに消えて、ほかの装備の条件に届かなくなることがあります。</p></div></details><details><summary>サポートジェムが付けられない</summary><div><p>これも力の数字が不足しています。サポート1つにつき、合う色の力が5ほど必要です。</p></div></details><details><summary>持ち物がいっぱい</summary><div><p>今の装備より弱い物は、町の店に売って大丈夫です。くわしくは「拾った物の片づけ」へ。</p></div></details><details><summary>ほしい装備が高くて買えない</summary><div><p>条件を1つ減らして、さがし直します。全部入りの装備は急に高くなります。</p></div></details></div><p class="src">元の記事（てちやん、note）：<a href="https://note.com/techi_yan/n/n03f954c9bacd" target="_blank" rel="noopener noreferrer">ACT攻略・前編</a>、<a href="https://note.com/techi_yan/n/n641653eff94b" target="_blank" rel="noopener noreferrer">ACT攻略・後編</a></p>
+</section>
+
+<section id="detour" data-t="寄り道の一覧">
+  <h1>寄っておきたい場所</h1>
+  <p class="lead">一度もらうと、ずっと強いままのごほうびです。取った所にチェックを付けます。</p>
+  <div class="pick" id="sideF"></div>
+  <p><b id="sideN"></b></p>
+  <div id="side"></div>
+  <p>本や頭蓋骨は、拾っただけでは効きません。持ち物の中で使います。選ぶごほうびは、あとから変えられます。</p>
+  <p class="small">1.0.1のころの一覧です。更新で変わることがあります。</p><p class="src">元の記事（てちやん、note）：<a href="https://note.com/techi_yan/n/n03f954c9bacd" target="_blank" rel="noopener noreferrer">ACT攻略・前編</a></p>
+</section>
+
+<section id="resist" data-t="耐性のしくみ">
+  <h1>耐性は「ダメージを減らす割合」</h1>
+  <p class="lead">火・冷気・雷・混沌の4種類があります。急に痛くなったら、まずここを見ます。</p>
+  <div class="stage">
+    <h2 style="margin-top:0">動かして、くらべてみよう</h2>
+    <label class="rng"><span>今いる所</span><input type="range" id="rA" min="0" max="6" value="0"><b id="rAt"></b></label>
+    <label class="rng"><span>装備などの耐性の合計</span><input type="range" id="rG" min="0" max="140" step="5" value="40"><b id="rGt"></b></label>
+    <div class="rbar"><i id="rB"></i></div>
+    <p id="rS" aria-live="polite" style="margin:.6rem 0 0"></p>
+    <p class="small" style="margin:0">1,000の火・冷気・雷の攻撃を受けたときの計算です。耐性のほかの守りは入れていません。</p>
+  </div>
+  <h2>覚えることは3つ</h2><div class="two"><div><h3>上限は75%</h3><p>ふつうは、それより多く付けても変わりません。余ったぶんは、ほかの色に回します。</p></div><div><h3>章が進むと10%ずつ下がる</h3><p>火・冷気・雷が対象です。1章では0、6章では50%、物語のあとは60%引かれます。混沌は引かれません。</p></div><div><h3>いちばん低い色から上げる</h3><p>3章までは、あまり気にしなくて大丈夫。痛いと感じたら1色ずつ、物語が終わるころに3色とも75%を目ざします。</p></div></div><h2>上げかた（かんたんな順）</h2><ol class="steps"><li><h3>指輪をかえる</h3><p>ルビーは火、サファイアは冷気、トパーズは雷。3色を倉庫に置いておくと、ボスに合わせて着けかえられます。</p></li><li><h3>装備の穴にルーンを入れる</h3><p>砂漠は火、氷河は冷気、嵐は雷。1個で10〜14%。一度入れると外せないので、足りない色を見てから使います。</p></li><li><h3>手袋・ベルト・左手をかえる</h3><p>耐性が付きやすい場所です。</p></li><li><h3>寄り道の取り忘れを見る</h3><p>冷気・雷・火が10%ずつもらえる場所があります。</p></li></ol><h2>着がえる前に</h2><p>強い装備でも、着がえると耐性が下がることがあります。75%を切るなら、倉庫に取っておいて、指輪などで補えたときに着ます。</p><p class="src">元の記事（てちやん、note）：<a href="https://note.com/techi_yan/n/n641653eff94b" target="_blank" rel="noopener noreferrer">ACT攻略・後編</a>、<a href="https://note.com/techi_yan/n/n3f0e07088cbf" target="_blank" rel="noopener noreferrer">拾った黄色い装備は、ほとんど売れません</a></p>
+</section>
+
+<section id="drops" data-t="拾った物の片づけ">
+  <h1>拾った物と、倉庫の片づけ</h1>
+  <p class="lead">黄色い装備は「着る」か「店に売る」か。悩むのはこの2つだけで大丈夫です。</p>
+  <div class="stage"><h2 style="margin-top:0">この装備、どうする？</h2><p id="dqQ" aria-live="polite" style="font-size:1.15rem"></p><div class="pick" id="dqB" style="margin-bottom:0"></div></div>
+  <p>くらべる所は、武器なら技の画面のダメージ、靴なら移動スピード、ほかの服ならライフと耐性です。</p>
+  <h2>床の文字をへらす「アイテムフィルター」</h2>
+  <p>落ちた物のうち、大事な物だけを目立たせる無料の機能です。公式サイトの中にあり、ソフトを入れる必要はありません。</p><ol class="steps"><li><h3>公式サイトにログインする</h3><p>ゲームと同じアカウントで入ります。PS5は「PlayStation Network」のボタンから。</p></li><li><h3>「NeverSink-2semistr-PoE2」をフォローする</h3><p>いちばん使われているフィルターです。右上のゲームの種類が「PoE2」になっているかを見ます。</p></li><li><h3>ゲームを起動し直す</h3><p>フォローした物が一覧に入ります。</p></li><li><h3>オプション → ゲーム → アイテムフィルター一覧で選ぶ</h3><p>選んで保存したら終わりです。</p></li></ol><h3>名前の数字は「かくす強さ」</h3><div class="tw"><table><tr><th>数字</th><th>いつ使う</th></tr><tr><td>2</td><td>物語の間はこれ。装備が全部見えて、物語のあとは自動で少しへる</td></tr><tr><td>3</td><td>物語のあと、慣れてきたら</td></tr><tr><td>4</td><td>高いティアを回って、装備をほとんど拾わなくなったら。物語の間は、着る服までかくれるので使わない</td></tr></table></div><h3>見えかたの目安</h3><p>背景に色が付いている名前は拾います。いちばん大事な物は、白地に赤い字で、音と光も出ます。光らない物は無理に拾わなくて大丈夫です。</p><div class="qa"><details><summary>フィルターが一覧に出てこない</summary><div><p>ゲームを一度終わらせて起動し直すか、一覧の横の更新の矢印を押します。ログインしたアカウントが違う場合や、前作（PoE1）用をフォローした場合も出てきません。</p></div></details><details><summary>何も落ちなくなった気がする</summary><div><p>かくれているだけです。PCはAltキー、コントローラーは左スティックの押しこみで出るとされています。多すぎると感じたら、数字を1つ下げます。</p></div></details><details><summary>自分用に変えたい</summary><div><p>英語のサイト「FilterBlade」で変えられます。厳しさ（Strictness）を選び、変えたい物だけチェックを変えて、Export → 中央の「Save &amp; Upload once」で送ります。自分で変えた物は自動では新しくならないので、大きな更新のあとに送り直します。</p></div></details></div><h2>倉庫は無料の4枚でも始められる</h2><p>1枚目はオーブ、2枚目はジェム、3枚目はこれから着る装備、と行き先を決めると散らかりません。お金を払う倉庫（スタッシュタブ）は便利になるだけで、キャラは強くなりません。</p><div class="tw"><table><tr><th>買うなら</th><th>何が入る？</th><th>いつ</th></tr><tr><td>カレンシー</td><td>オーブ</td><td>最初の1枚</td></tr><tr><td>マーチャント</td><td>売りたい装備を並べる</td><td>4章で取引ができるようになり、売りたいときだけ</td></tr><tr><td>ジェム</td><td>技の石</td><td>いつでも。物語の間から便利</td></tr><tr><td>フラグメント</td><td>石板や試練の鍵</td><td>物語のあと</td></tr><tr><td>マップ</td><td>ウェイストーン</td><td>物語のあと、20枚くらいたまったら</td></tr></table></div><p>3〜4週間に1回くらい、週末に2〜3割引のセールがあるそうです。同じ専用タブを2枚買っても意味がないので、買う前に持っている物を見ます。</p><p class="src">元の記事（てちやん、note）：<a href="https://note.com/techi_yan/n/n3f0e07088cbf" target="_blank" rel="noopener noreferrer">拾った黄色い装備は、ほとんど売れません</a>、<a href="https://note.com/techi_yan/n/n6118a0895c76" target="_blank" rel="noopener noreferrer">アイテムフィルターの入れ方</a>、<a href="https://note.com/techi_yan/n/nff5dbc9cf57f" target="_blank" rel="noopener noreferrer">アイテムフィルターの変え方</a>、<a href="https://note.com/techi_yan/n/n7badc3caf950" target="_blank" rel="noopener noreferrer">スタッシュタブのおすすめ</a></p>
+</section>
+
+<section id="trade" data-t="買い物のしかた">
+  <h1>ほかの人から買う「トレード」</h1>
+  <p class="lead">4章の町で、アンジェのお願いを進めて<dfn>隠れ家</dfn>をもらうと使えます。買うだけなら課金はいりません。</p>
+<h2>お金は2種類</h2><div class="two"><div><h3>オーブ</h3><p>品物の代金です。高貴なオーブ、カオスオーブ、<dfn>神のオーブ</dfn>の3つをよく使います。取引ができるまで、使わずに取っておきます。</p></div><div><h3>ゴールド</h3><p>買うたびにかかる手数料です。オーブがあっても、ゴールドがないと買えません。</p></div></div><h2>はじめての1足を買う</h2><p>靴を買う例です。公式の取引サイト（日本語）で、5か所だけ入れます。</p><ol class="steps"><li><h3>自分と同じリーグを選ぶ</h3><p>買いかたは「インスタントバイアウト」のままにします。相手の返事を待たずに買えます。</p></li><li><h3>種類とレベルを入れる</h3><p>種類は「靴」。必要レベルの「最大」に、自分のレベルを入れます。忘れると、はけない靴が出てきます。</p></li><li><h3>出せる金額の上限を入れる</h3><p>単位は「高貴なオーブ同等物」のままにすると、どのお金の品物も出てきます。</p></li><li><h3>ほしい効果を3つまで入れる</h3><p>例：移動スピード25%、最大ライフ80、元素耐性合計60%。入れすぎると1つも出ません。</p></li><li><h3>検索して、数を見る</h3><p>数十個ならちょうどよく、多すぎたら条件を足し、0個なら1つへらします。</p></li><li><h3>「隠れ家に移動する」を押して買う</h3><p>ゲームに入ったまま押すと、売っている人の隠れ家へ移ります。印の付いた品物を選び、お金の絵と数を見てから買います。</p></li></ol><h2>気をつけること</h2><div class="two"><div><h3>お金の絵をよく見る</h3><p>「神」は神のオーブのことです。高貴・カオス・神は価値がまったく違います。12月27日ごろは、1神が約25カオス、1カオスが約16高貴でした。</p></div><div><h3>いちばん上に飛びつかない</h3><p>上から5個ほど見くらべます。少し足すだけで、ずっと良い物があることもあります。</p></div><div><h3>「コラプト」は手を加えられない</h3><p>あとから強化できません。そのまま使うなら安く買えます。</p></div><div><h3>自動で買う道具は使わない</h3><p>規約違反で、アカウントが止まるおそれがあります。買うボタンは自分で押します。</p></div></div><div class="qa"><details><summary>ゲームの中で値段を知りたい</summary><div><p>町か隠れ家で品物に合わせ、PCはShiftとAltを押しながら左クリックします。コントローラーは、画面に出る「値段を調べるボタン」を長押しするそうです。出るのは「売りたい値段」なので、同じくらいの値段が何個も並ぶ所を目安にします。</p></div></details><details><summary>日本語のサイトで何も出ない</summary><div><p>名前を打ったあと、下に出る候補を選びます。英語の名前では出ません。</p></div></details><details><summary>3つの耐性のうち2つあればいい、とさがしたい</summary><div><p>「スタッツグループを追加」から「数」を選び、数字を2にします。</p></div></details><details><summary>拾った物は売れる？</summary><div><p>黄色い装備は、ほとんど売れないそうです。売れやすいのは、オーブ、エッセンス、お告げと、穴が2つある物やアイテムレベル82以上の白い装備の一部です。</p></div></details><details><summary>安く買って高く売る「転売」もできる？</summary><div><p>できます。記事を書いた人は、1カオスから始めて9日で約890神になったそうです。やりかたは、似た品物を20個ほど見て、同じ値段がかたまる所を「ふつうの値段」と考え、その65%までで買い、少し下で売る、というもの。1個売れるまで次を買わず、使うのは持っているお金の4割までにします。時間がかかり、読み違えると損もします。</p></div></details><details><summary>便利な道具は入れたほうがいい？</summary><div><p>最初は何も入れなくて大丈夫です。道具の多くはWindows用で、PS5には入れられません。公式がすすめている外部の道具はなく、自動で戦う・拾う・買う道具は禁止です。見るだけのサイトなら、相場の poe.ninja と、日本語の辞書 PoE2DB が使えます。</p></div></details></div><p class="src">元の記事（てちやん、note）：<a href="https://note.com/techi_yan/n/n2e554a36dcc7" target="_blank" rel="noopener noreferrer">トレードサイトの使い方</a>、<a href="https://note.com/techi_yan/n/n474e46a40771" target="_blank" rel="noopener noreferrer">マップを回らずに、お金が増えた</a>、<a href="https://note.com/techi_yan/n/n3023c0ebf59b" target="_blank" rel="noopener noreferrer">便利ツール、どれを入れればいい</a>、<a href="https://note.com/techi_yan/n/n3f0e07088cbf" target="_blank" rel="noopener noreferrer">拾った黄色い装備は、ほとんど売れません</a></p>
+</section>
+
+<section id="minion" data-t="仲間に戦ってもらう">
+  <h1>仲間に戦ってもらう進めかた</h1>
+  <p class="lead">自分はよけるだけ、攻撃は仲間にまかせる遊びかたです。ウィッチで物語を最後まで進めた人のやりかたを、短くまとめました。</p>
+<h2>やることは5つ</h2><ol class="steps"><li><h3>「スケルトンスナイパー」を育てる</h3><p>弓を持ったスケルトンです。スキルジェムの原石は、まずこの技に使います。育てると、1体に使う<dfn>スピリット</dfn>もへります（レベル1で90、レベル5で37）。</p></li><li><h3>サポートは2つから</h3><p>「マルチショット I」で矢が増え、「アタックスピード増加 I」で撃つのが速くなります。</p></li><li><h3>命令の技をボタンに入れる</h3><p>「ガスアロー」は、最初はボタンに入っていません。空いている所に入れて、敵の集まりとボスに使います。4秒ごとに使えます。</p></li><li><h3>「＋」の付いた装備に着がえる</h3><p>「ミニオンスキルのレベル＋」と「スピリット＋」を優先します。</p></li><li><h3>パッシブは「ミニオン」で検索</h3><p>光った丸を、近い順に取ります。痛くなってきたら、そこで守りを足します。</p></li></ol><h2>戦いかた</h2><div class="two"><div><h3>ふだん</h3><p>仲間の後ろを歩いて、敵の攻撃をよけます。倒した敵に「アンアース」を使うと、骨の仲間が15秒だけ増えます。</p></div><div><h3>仲間が全滅したら</h3><p>戦わずに逃げます。仲間は時間がたつと戻ってきます。</p></div><div><h3>仲間がすぐ倒れる</h3><p>盾を持つ「スケルトンウォーリアー」を前に立たせます。「ラトリングセプター」を持つと、枠を使わずに2体付いてきます。</p></div><div><h3>町に戻ったら</h3><p>魔法使い向けの店を見ます。自分のレベルが上がるたびに品ぞろえが変わります。</p></div></div><h2>装備は、場所ごとに役目を分ける</h2><div class="tw"><table><tr><th>場所</th><th>見る所</th></tr><tr><td>兜・右手（セプター）</td><td>ミニオンスキルのレベル＋</td></tr><tr><td>アミュレット</td><td>ミニオンスキルのレベル＋か、スピリット＋</td></tr><tr><td>鎧</td><td>スピリットとライフ</td></tr><tr><td>靴</td><td>「ウルルの骨」。スケルトンに使う枠が2割ほど安くなる。レベル16から</td></tr><tr><td>手袋・ベルト・指輪</td><td>ライフと耐性</td></tr><tr><td>左手（フォーカス）</td><td>耐性</td></tr></table></div><h2>上級職は「インファーナリスト」</h2><p>1回目と2回目の試練のポイントで、燃える犬の仲間が1匹、次に3匹まで増えます。物語の間はこれで十分だったそうです。</p><h2>進まなくなったら、上から見る</h2><ol><li>スキルジェムの原石が余っていないか</li><li>スピリットの枠が余っていないか</li><li>スピリットの寄り道（1章・3章・5章）を忘れていないか</li><li>右手に「ミニオンスキルのレベル＋」があるか</li><li>命令の技をボタンに入れたか</li><li>上級職の試練を終えたか</li><li>びんが古くないか</li></ol><div class="qa"><details><summary>レベルの「＋」を1つ上げる裏わざ</summary><div><p>1章でヴァリックを助けると「軍勢戦」が始まります。1章と2章で手に入る素材（武器はサングアの樹脂、防具とベルトは糸、指輪とアミュレットはオイル）を使うと、装備の効果を1段上げられます。使えるのはアイテムレベル35以下の黄色い装備で、「ヴァリックのリフォージベンチ」で仕上げたあとはやり直せません。</p></div></details></div><p class="src">元の記事（てちやん、note）：<a href="https://note.com/techi_yan/n/n03f954c9bacd" target="_blank" rel="noopener noreferrer">ACT攻略・前編</a>、<a href="https://note.com/techi_yan/n/n641653eff94b" target="_blank" rel="noopener noreferrer">ACT攻略・後編</a></p>
+</section>
+
+<section id="sekhema" data-t="試練① セケマ">
+  <h1>上級職の試練① セケマの試練</h1>
+  <p class="lead">2章で挑戦できます。体力のほかに<dfn>名誉</dfn>があり、どちらかが0になると失敗です。</p>
+<h2>行く前に</h2><ol class="steps"><li><h3>鍵の数字より高いレベルで行く</h3><p>10くらい上が楽です。1回目の中はレベル22なので、最低でもレベル25くらいにしてから行きます。1回目の鍵は、失敗してもバルバラがまたくれます。</p></li><li><h3>「名誉耐性」のレリックを置く</h3><p>入口の台に置くお守りです。合計75%まで付けると、減る名誉が4分の1になります。1回目は、最初にもらえる1つで大丈夫です。</p></li><li><h3>神聖な水は使い切る</h3><p>中だけで使えるお金です。名誉が減っていたら、まず名誉を買います。</p></li><li><h3>最後に祭壇をさわる</h3><p>さわらずに帰ると、上級職のポイントがもらえません。</p></li></ol><h2>名誉のしくみ</h2><p>敵の攻撃や罠で減り、びんでは戻りません。盾で受けても減ります。敵から2メートル以内なら35%減りにくいので、くっつくか、大きく離れるかのどちらかにします。仲間が受けたぶんは減りません。</p><h2>次の部屋の選びかた</h2><p>大事な順に見ます。紫のふちの部屋は、最後まで続く不幸が付きます。</p><ol><li>付く不幸が軽いか</li><li>その先で、2つ以上から選べるか</li><li>もらえる物。商人、名誉の社、泉の順</li><li>部屋の種類。罠の「挑戦」はなるべくさける</li></ol><div class="tw"><table><tr><th>不幸</th><th>たとえば</th></tr><tr><td>ことわる</td><td>燃えさしのバルバラク（名誉が戻せない）、死の鎌（次に名誉を失うと終わり）、腐食性の調合薬（守りが全部なくなる）、切れ味の悪い剣（ダメージ40%低下）</td></tr><tr><td>自分しだい</td><td>鋭い矢じり（アーマーがなくなる）、鉄の手錠（回避力がなくなる）、砕けた盾（エナジーシールドが半分）。使っていない守りなら困らない</td></tr><tr><td>受けてもいい</td><td>擦り切れたサンダル、破れた革の水筒、貿易関税、扉の通行料</td></tr></table></div><h2>ボスの覚えかた</h2><div class="tw"><table><tr><th>階</th><th>ボス</th><th>これだけ</th></tr><tr><td>1</td><td>ラトルケージ</td><td>大きなたたきつけが来たら離れる。冷気がよく効く</td></tr><tr><td>2</td><td>ハディとラフィク</td><td>体力をそろえて、10秒以内に2人とも倒す</td></tr><tr><td>3</td><td>アシャー</td><td>「台に乗れ」と言われても乗らない。もぐっている間は外側を歩く。毒に注意</td></tr><tr><td>4</td><td>時のザロク</td><td>真ん中で回り始めたら、すみへ。時間が止まったら、遠い砂時計から6つ取る</td></tr></table></div><h2>もらえるポイント</h2><div class="tw"><table><tr><th>鍵のレベル</th><th>階の数</th><th>ポイント</th></tr><tr><td>22（バルバラのバリャ）</td><td>1</td><td>1・2点目</td></tr><tr><td>45〜59（ジンのバリャ）</td><td>2</td><td>3・4点目</td></tr><tr><td>60〜74</td><td>3</td><td>5・6点目</td></tr><tr><td>75〜</td><td>4</td><td>7・8点目</td></tr></table></div><p>2回目からの鍵は、失敗するとなくなります。「追加のアセンダンシースキルポイントは付与されません」と書いてある鍵では、ポイントがもらえません。</p><div class="qa"><details><summary>途中で休みたい</summary><div><p>キャラクターを選ぶ画面に戻り、祭壇からもう一度入ると続けられます。ポータルで外に出ると戻れません。</p></div></details><details><summary>2人で行ける？</summary><div><p>鍵1枚で2人ともポイントがもらえます。ただし名誉は共通なので、1人の名誉が0になると全員が終わりです。</p></div></details></div><p class="src">元の記事（てちやん、note）：<a href="https://note.com/techi_yan/n/nf71d8908d7d9" target="_blank" rel="noopener noreferrer">セケマの試練の越え方</a></p>
+</section>
+
+<section id="chaos" data-t="試練② カオス">
+  <h1>上級職の試練② カオスの試練</h1>
+  <p class="lead">3章で挑戦できます。名誉はなく、死ななければ続けられます。部屋に入る前に、じゃまを3つの中から1つ選びます。</p>
+<h2>じゃまの選びかた</h2><p>「自分に関係あるか」で選びます。選んだものは最後まで残り、部屋ごとに増えます。</p><div class="tw"><table><tr><th>選びやすさ</th><th>名前</th></tr><tr><td>楽</td><td>渇き（ボスの前に井戸があって戻せる）、灼熱の砲塔、電撃の砲塔、ストームコーラー・ルーン、血球、有毒のモンスター（毒と出血のチャームがあれば）</td></tr><tr><td>自分しだい</td><td>タイムパラドックス、狭まる効果範囲、致死のモンスター、モンスタースピード、迫りくる終焉</td></tr><tr><td>さける</td><td>増加する被ダメージ（長くいるほど最大50%痛い）、耐性減少、回復減少、防御損傷、石化の像、ピラミッドビーム、忍び寄る影（7回さわられると失敗）</td></tr></table></div><p>同じものをもう一度選ぶと、1段強くなります。最初の1つは、強くなっても平気なものにします。</p><h2>部屋は5種類</h2><div class="tw"><table><tr><td>全滅</td><td>敵を全部倒す</td></tr><tr><td>生き残る</td><td>90秒たえる。強い敵を倒すと早く終わる</td></tr><tr><td>護衛</td><td>動く像のそばにいる</td></tr><tr><td>生贄</td><td>血の輪の中で敵を倒す。自分が輪の中に立つ</td></tr><tr><td>ソウルコア</td><td>玉を3つ、祭壇まで運ぶ。持つと痛いので急ぐ。道がなければ、レバーを引いて上へ戻る</td></tr></table></div><h2>ボスは3人のうちの1人</h2><div class="tw"><table><tr><th>鍵の言葉</th><th>ボス</th><th>これだけ</th></tr><tr><td>卑怯者</td><td>ウクスマル</td><td>横に立つ。赤く光ったら、ころがる</td></tr><tr><td>勝利</td><td>チェツァ</td><td>横に立つ。鳥の群れは、歩いてよける</td></tr><tr><td>致死</td><td>バーラク</td><td>いちばん難しい。竜巻の間は攻撃せず、大きく円をかいて歩く</td></tr></table></div><h2>もらえるポイント</h2><div class="tw"><table><tr><th>鍵のレベル</th><th>部屋の数</th><th>ポイント</th></tr><tr><td>38（キメラのアルティメイタムの刻印）</td><td>4</td><td>2点</td></tr><tr><td>60〜74（アルティメイタムの刻印）</td><td>7</td><td>4点目まで</td></tr><tr><td>75〜</td><td>10</td><td>6点目まで</td></tr><tr><td>75〜</td><td>10のあと、トライアルマスター</td><td>7・8点目</td></tr></table></div><p>1回目がきついときは、3章を進めてレベル45くらいで戻ります。1回目の刻印は、失敗してももらえます。部屋と部屋の間なら、町に帰っても続きができます。終わったら祭壇をさわります。</p><h2>セケマとカオス、どっち？</h2><div class="two"><div><h3>セケマが合う人</h3><p>先に準備をして、道を選びながら進みたい人。</p></div><div><h3>カオスが合う人</h3><p>準備は少なめにして、すぐ戦いたい人。</p></div></div><p>どちらで取ってもポイントは同じで、混ぜても大丈夫です。</p><p class="src">元の記事（てちやん、note）：<a href="https://note.com/techi_yan/n/nc40603867e6d" target="_blank" rel="noopener noreferrer">カオスの試練の越え方</a></p>
+</section>
+
+<section id="endgame" data-g="物語のあと" data-t="物語のあとの始めかた">
+  <h1>物語のあと、何をする？</h1>
+  <p class="lead">大きな地図「アトラス」を、マップを1つずつクリアして広げていきます。まず目ざすのは、遠くに見える「先人の塔」です。</p>
+<ol class="steps"><li><h3>火・冷気・雷の耐性を75%にする</h3><p>物語のあとは60%引かれます。寄り道の取り忘れと、2回分の上級職のポイントも見ておきます。</p></li><li><h3>最初のマップは町から入る</h3><p>町の機械（マップデバイス）で<dfn>ウェイストーン</dfn>を使います。最初の1枚はドリヤニがくれます。ボスを倒せばクリアなので、敵を全部倒さなくて大丈夫です。</p></li><li><h3>「先人の塔」へ向かう</h3><p>つながったマップをクリアして近づきます。塔のボスを倒したら、奥の装置をさわります。</p></li><li><h3>「先人の要塞」で、印のあるマップを回る</h3><p>歯車のような枠の丸い印が目印です。クリアしたあとに出る物をさわると、<dfn>アトラスパッシブ</dfn>のポイントがもらえます。</p></li><li><h3>手伝ってくれる人を1人選ぶ</h3><p>よくやられる人はドリヤニ。次のページで説明します。</p></li><li><h3><dfn>ティア</dfn>を少しずつ上げる</h3><p>いちばん高いウェイストーンは「強力なマップボス」の印があるマップで使います。2回続けてやられたら、1つ下げます。</p></li></ol><h2>ティアの目安</h2><div class="tw"><table><tr><th>ティア</th><th>やること</th><th>レベル</th></tr><tr><td>1〜5</td><td>慣れる。3回目の試練もこのころ</td><td>70</td></tr><tr><td>6〜10</td><td>ライフと混沌耐性を増やす</td><td>80</td></tr><tr><td>11〜14</td><td>装備を買いかえる</td><td>―</td></tr><tr><td>15</td><td>回ってお金をため、装備を強くする</td><td>90</td></tr></table></div><h2>知っておくと損しないこと</h2><div class="two"><div><h3>町に戻っても大丈夫</h3><p>復活できる回数がへるのは、やられたときだけです。</p></div><div><h3>拾うのはボスの前に</h3><p>ボスでやられると、部屋の外が最初からになり、置いてきた物は消えます。</p></div><div><h3>ウェイストーンの効果は少なめに</h3><p>効果を付けるとごほうびが増えますが、敵も強くなり、復活できる回数がへります。苦しいときは、何も付けずに使います。</p></div><div><h3>ウェイストーンが足りないとき</h3><p>ドリヤニの店でゴールドで買えます。同じティア3枚で、1つ上を1枚作ることもできます。</p></div></div><p class="src">元の記事（てちやん、note）：<a href="https://note.com/techi_yan/n/n8bcb12b1c4cb" target="_blank" rel="noopener noreferrer">エンドゲームの始め方</a></p>
+</section>
+
+<section id="atlas" data-t="アトラスを育てる">
+  <h1>アトラスパッシブと、手伝ってくれる人</h1>
+  <p class="lead">今度は自分ではなく、マップのほうを育てる道です。</p>
+<h2>最初の8ポイント</h2><p>全部で75ポイントあり、続ければ全部取れます。取ったポイントは戻せませんが、順番を間違えても困りません。</p><div class="tw"><table><tr><th>順</th><th>名前</th><th>何が起きる？</th></tr><tr><td>1</td><td>散逸した遺物</td><td><dfn>シュライン</dfn>が出やすくなる</td></tr><tr><td>2</td><td>季節の祝福</td><td>シュラインがよく効くようになる</td></tr><tr><td>3</td><td>汚染の永劫</td><td>青い敵とウェイストーンが増える</td></tr><tr><td>4・5</td><td>サールの遺産、活性化したルーン</td><td>6への通り道</td></tr><tr><td>6</td><td>支配の永劫</td><td>ボスがウェイストーンを落としやすい</td></tr><tr><td>7</td><td>神の祝福</td><td>「啓蒙」を選ぶと経験値が増える</td></tr><tr><td>8</td><td>山の熟練者</td><td>山のマップで箱とシュラインが良くなる</td></tr></table></div><div class="qa"><details><summary>9ポイント目から先</summary><div><p>要塞の東か西にある「ゲートウェイ」のボスを倒すと、9「適応する生態」、10「高まるネメシス」、11〜14のシュラインの道へ進めます。そのあと15「激化の永劫」、16「変異するモンスター」、17「これからの旅」、18「規格外の環境」。15からは強い敵が増えるので、余裕が出てからにします。</p><p>22〜25は「山マスタリー」「民衆の動乱」「先人の尖塔」「敵対者の財宝」。26「母祖の力」と27「神性の力」は、大きなボスを倒したあとです。残りは、敵があまり強くならない「箱・エッセンス」から、都市、右半分の順に取り、「ローグエグザイル」と「アズメリの精霊」は最後にします。</p></div></details><details><summary>ボスが倒せず、ポイントが余っている</summary><div><p>鍵のいらない所を先に取ります。箱（秘蔵の財宝 → バーディアの匠の技 → 職人の信条）、エッセンス（勅令の余波 → 多次元格子 → エッセンス探知）、水の熟練者、草原の熟練者の8ポイントです。</p></div></details><details><summary>「どれか選んで」と言われた</summary><div><p>迷ったら「レアリティ」。敵が強くならず、良い物が出やすくなります。選び直しは無料です。</p></div></details><details><summary>最初はさけたい所</summary><div><p>激化の永劫、追放者の同胞、華美な装い、沼・森・砂漠の熟練者。強い敵が増えます。</p></div></details><details><summary>ポイントが増えない</summary><div><p>要塞の外のふつうのマップでは増えません。要塞の中の印のあるマップで1、先人の塔で2、灰のアービターと神性のアービターで3ずつもらえます。</p></div></details></div><h2>手伝ってくれる人は1人だけ選ぶ</h2><p>マップに入る前なら、いつでも無料でかえられます。ポイントをもらっただけでは働かないので、アトラスの左のボタンで選びます。</p><div class="tw"><table><tr><th>名前</th><th>こんなときに</th><th>最初の効果</th></tr><tr><td>ドリヤニ</td><td>よくやられる</td><td>肉の縫合：復活できる回数が1回増える</td></tr><tr><td>ヒルダ</td><td>やられないのに、ティアが上がらない</td><td>強大な獲物：25%で「強力なマップボス」になる</td></tr><tr><td>ジャド</td><td>慣れて、<dfn>石板</dfn>を同じ種類でそろえたい</td><td>部分的な翻訳：石板の効果が0〜40%増える（3段目）</td></tr></table></div><div class="qa"><details><summary>ドリヤニの1ポイント目をもらう</summary><div><ol><li>スタートの右か右下の、赤い場所「コラプトネクサス」へつなぐ</li><li>白いウェイストーンに「錬金術のオーブ」を1個使う（効果が4つ必要。ティアは1でよい）</li><li>「耐性が下がる」「耐性を貫通」「回復が減る」が付いていないか見る</li><li>ボスを2体続けて倒し、帰る前にドリヤニと話す</li><li>「肉の縫合」を選ぶ</li></ol><p>慣れたら、進化圧、改良された調整、解除された安全装置もおすすめだそうです。「蛇の頭」は大ボス戦で復活できなくなるので、最初は選びません。</p></div></details><details><summary>ヒルダとジャドに会う</summary><div><p>ヒルダはスタートの南西のキャンプ地にいます。指定された「偉大なる獣」を倒して話すと1ポイント。道がつながらない不具合の報告があるので、そのときはドリヤニを先にします。ジャドのお願いは、次のページの「失敗すると入れないマップ」を4つ回るので、最後にします。</p></div></details></div><p class="src">元の記事（てちやん、note）：<a href="https://note.com/techi_yan/n/n415bb8ba496d" target="_blank" rel="noopener noreferrer">アトラスパッシブのおすすめ</a>、<a href="https://note.com/techi_yan/n/nee529c23397d" target="_blank" rel="noopener noreferrer">アトラスマスターの選び方</a></p>
+</section>
+
+<section id="danger" data-t="失敗できないマップ">
+  <h1>失敗すると二度と入れないマップ</h1>
+  <p class="lead">ふつうのマップはやり直せます。でも、次の6つだけは、失敗すると同じ場所には入れません。</p>
+<div class="tw"><table><tr><th>地図に出る名前</th><th>入ったあとの名前</th><th>必要なティア</th><th>気をつけること</th></tr><tr><td>エスタズンティの避難所</td><td>封印された地下室</td><td>6</td><td>2人組。イツァラから倒す。赤い光線の機械から離れる。仲間に戦ってもらう人は、とくに注意</td></tr><tr><td>霧の中の豪邸</td><td>廃屋敷</td><td>6</td><td>2人組。引き離してアヴェリンから。混沌耐性も必要</td></tr><tr><td>嵐の目</td><td>ヒスイの島</td><td>6</td><td>1人が3回姿を変える。火・冷気・雷が全部来る</td></tr><tr><td>時空の砂嵐</td><td>神聖な貯水池</td><td>6</td><td>4つの中でいちばん痛い。大きくためたら背中側へ</td></tr><tr><td>父祖の広間</td><td>同じ</td><td>15</td><td>冷気に弱い。線路の貨車に注意</td></tr><tr><td>母祖の広間</td><td>同じ</td><td>15</td><td>火に弱い。ボスが消える不具合の報告があるので、あと回し</td></tr></table></div><h2>入る前の確認</h2><ul class="todo" id="dgr"></ul><h2>入ったあと</h2><div class="two"><div><h3>拾うのはボスの前に</h3><p>ボスのあとに落ち着いて拾えるとは限りません。</p></div><div><h3>倒してもすぐ近づかない</h3><p>床の炎や血だまりから離れて、数秒待ちます。</p></div><div><h3>もらう物をもらってから帰る</h3><p>上の4つはジャドと話すまで、広間は奥の「古代の遺物」をさわるまでです。</p></div></div><p>失敗してもゲームは続けられます。同じ種類のマップは遠くにまた出てきますし、アトラスパッシブのポイントも多めに用意されています。大きなボスの「灰のアービター」と「神性のアービター」は、はじめての1回なら何度やられても復活できます。</p><p class="src">元の記事（てちやん、note）：<a href="https://note.com/techi_yan/n/nd1a7bc9fa698" target="_blank" rel="noopener noreferrer">失敗すると二度と入れないマップ6つ</a></p>
+</section>
+
+<section id="castle" data-t="自分の城「最後の砦」">
+  <h1>自分の城「最後の砦」</h1>
+  <p class="lead">今のリーグの目玉の遊びです。城をもらい、兵をためて、ほかの城を取りに行きます。</p>
+<h2>着いたら、これだけ</h2><ol class="steps"><li><h3>町でヴァリックと話す</h3><p>物語のあとの町「ジッグラトの避難所」にいます。</p></li><li><h3>城へ行く</h3><p>スタートから右下へ、マップを3〜5個進みます。</p></li><li><h3>仲間になる国を1つ選ぶ</h3><p>キャラの強さは変わりません。あとでかえると、建てた物がなくなります。</p></li><li><h3>建物を3つほど建てて帰る</h3><p>無料の物と、説明に「1時間あたりの生産」とある安い物を建てます。遊んでいない間も、雇える兵の数が増えます。</p></li></ol><div class="tw"><table><tr><th>国</th><th>こんな人に</th><th>最初に建てる物</th></tr><tr><td>エゾマイト</td><td>迷ったらここ。建てるのが安く、回復する兵がいる</td><td>兵舎 I（無料）、弓術訓練場 I、魔術師学院 I</td></tr><tr><td>カルイ</td><td>早く兵を増やしたい</td><td>漁村 I（無料）、海軍の前哨基地 I、パーの要塞 I</td></tr><tr><td>マラケス</td><td>長くやりこみたい</td><td>投槍場 I（無料）、槍兵の駐屯地 I、紅の刃の広間 I</td></tr></table></div><h2>戦うとき</h2><div class="two"><div><h3>低い所から</h3><p>いちばん必要な強さが低い所へ、ティア1で行きます。</p></div><div><h3>兵は戦う日に雇う</h3><p>雇うときにゴールドがかかるためです。</p></div><div><h3>兵を多く出しすぎない</h3><p>大軍で勝つと、次の敵も大軍になります。</p></div><div><h3>全部は建てない</h3><p>建てるための物資は、戦いにも使います。</p></div></div><h2>進めるといいこと</h2><p>城を3つ取り、「セヴィラ」というボスを倒すと、自分の国が持つ城1つにつき、良い物の出やすさが1%上がります。12月末は30%前後でした。自分が城の取り合いに出ていなくても、もらえます。</p><div class="qa"><details><summary>12月27日の「隕石」って？</summary><div><p>負けていた国カルイが兵器を作り、城が1つ消えた、期間限定の出来事です。自分の城や持ち物には影響ありません。跡地には入れますが、敵がとても固いので、慣れてからで大丈夫です。</p></div></details></div><p class="src">元の記事（てちやん、note）：<a href="https://note.com/techi_yan/n/nb4444954569c" target="_blank" rel="noopener noreferrer">最後の砦の遊び方</a>、<a href="https://note.com/techi_yan/n/na0b8f6a03490" target="_blank" rel="noopener noreferrer">城に隕石が落ちたらしい</a></p>
+</section>
+
+<section id="minion2" data-t="仲間の技を極める">
+  <h1>仲間に戦ってもらう、その先</h1>
+  <p class="lead">「仲間に戦ってもらう」の続きです。インファーナリストでレベル94まで育てた人の形をまとめました。</p>
+<h2>主役の3種類</h2><div class="tw"><table><tr><th>仲間</th><th>どう戦う？</th><th>付けるサポート（大事な順）</th></tr><tr><td>疫病の摘出者</td><td>大きなハチのような敵を捕まえて仲間にする</td><td>狂乱の餌付け II、招集、憤怒 III、ブルータリティ II、ヘビースイング</td></tr><tr><td>ラヴェナススウォーム</td><td>体から虫の群れが出て、自動で向かっていく</td><td>ブルータリティ II、憤怒 III、ヘビースイング、ウルクの製錬、重撃</td></tr><tr><td>レイジングスピリット</td><td>飛ぶドクロ。火の魔法で自動で出てくる</td><td>狂乱の餌付け II、招集、憤怒 III、ファイヤーアチューンメント、元素武装 II</td></tr></table></div><p>主役はできるだけ増やします。敵を感電させるストームメイジ、仲間を起こすクレリックなどの助ける役は、1〜2体で足ります。</p><h2>大きなハチの捕まえかた</h2><ol class="steps"><li><h3>空の「バインドスペクター」を作る</h3><p>レベル7以上のスキルジェムの原石から選びます。1つの石に入る敵は1種類です。</p></li><li><h3>2章の「ドレッドノート」へ行く</h3><p>デーモンメーガスに死体を爆発させる技を持たせている人は、先に外しておきます。</p></li><li><h3>羽の長い、大きいほうを倒す</h3><p>いっしょに出る小さい群れと間違えないようにします。</p></li><li><h3>死体に使う</h3><p>3秒ほどかかるので、まわりの敵を片づけてから。石の名前が「スペクター：疫病の摘出者」になれば成功です。</p></li></ol><h2>ボスで押すボタン</h2><div class="tw"><table><tr><td>サンダーストーム</td><td>敵をぬらして、感電しやすくする</td></tr><tr><td>ペインオファリング</td><td>仲間を強く速くする。いちばん大事。数秒で消えるので、押し直す</td></tr><tr><td>ブルートのウォークライ</td><td>敵が受けるダメージを増やす</td></tr><tr><td>コンヴァレッセンス</td><td>あぶないときに、エナジーシールドを戻す</td></tr></table></div><h2>装備をそろえる</h2><p>1か所ずつ買うと、耐性がずれて買い直しになりがちです。最初は安い物で全身をいっぺんにそろえます。12月27日は、合計で約17カオス（1神より安い）だったそうです。</p><div class="tw"><table><tr><th>場所</th><th>さがす物</th></tr><tr><td>右手</td><td>ラトリングセプター、ミニオン+3</td></tr><tr><td>兜</td><td>ミニオン+2、ライフ80以上</td></tr><tr><td>アミュレット</td><td>ミニオン+3、ライフ60以上</td></tr><tr><td>鎧</td><td>鴉の外套（虫が2匹増える。レベル67と筋力65が必要）</td></tr><tr><td>靴</td><td>ウルルの骨（28%くらい）</td></tr><tr><td>盾</td><td>プリズム・ガーディアン（耐性とスピリットが増える）</td></tr><tr><td>手袋・ベルト・指輪</td><td>ライフと、耐性の合計65〜75%以上</td></tr></table></div><div class="tw"><table><tr><th>予算</th><th>耐性</th><th>ミニオンのレベル</th><th>スピリット</th><th>エナジーシールド</th></tr><tr><td>1神まで</td><td>75%</td><td>+8</td><td>400</td><td>4,000</td></tr><tr><td>3神まで</td><td>75%</td><td>+8</td><td>450</td><td>6,500</td></tr><tr><td>10神まで</td><td>75%、混沌30%</td><td>+9</td><td>480</td><td>6,500</td></tr><tr><td>それ以上</td><td>全部75%</td><td>+11</td><td>520</td><td>7,500</td></tr></table></div><div class="qa"><details><summary>上級職で取る4つ</summary><div><p>カタッシュの臣下（悪魔の仲間）、変質した肉体（受けるダメージの一部を火にかえる）、ベイダットの意思（ライフのかわりにスピリット）、ベイダットの手（ライフのかわりにエナジーシールド）。3回目の試練のころに、犬から組みかえます。</p></div></details><details><summary>「増加」と「上昇」の違い</summary><div><p>「増加」は、ほかの増加と足し算。「上昇」は最後にかけ算です。増加がたくさん集まったあとは、上昇のほうがよく効きます。装備で迷ったら、ミニオンのレベル、スピリット、速さ、ダメージの順に見ます。</p></div></details><details><summary>スピリットを節約する</summary><div><p>「リザーブ効率」は、枠の割引です。靴のウルルの骨、パッシブの恐怖の君主、ジュエルの青白い君主の要求、兜の穴のララケシュのアイドルで増やせます。</p></div></details><details><summary>お金ができたら</summary><div><p>セプターとアミュレットのミニオンのレベルを上げ、次に「青白い君主の要求」（20〜30神の「統率」か「大群」の中級）を買います。同じ名前でも中身で値段が大きく違うので、よく見ます。</p></div></details><details><summary>強い人は何を使っている？</summary><div><p>poe.ninjaで、同じ職の人が使っている物の割合が見られます。多くの人が同じにしている所からまねします。12月27日は、虫を使う2,193人のうち、ウルルの骨が88%、プリズム・ガーディアンが78%でした。</p></div></details></div><p class="src">元の記事（てちやん、note）：<a href="https://note.com/techi_yan/n/nd6688b701da8" target="_blank" rel="noopener noreferrer">ミニオンビルドの組み方</a>、<a href="https://note.com/techi_yan/n/n6db26ff06279" target="_blank" rel="noopener noreferrer">スペクターの捕まえ方</a>、<a href="https://note.com/techi_yan/n/n0421efc739d4" target="_blank" rel="noopener noreferrer">ミニオンの装備の買い方</a>、<a href="https://note.com/techi_yan/n/n3ec5b963d19b" target="_blank" rel="noopener noreferrer">ミニオンビルドの流行りと強さ</a>、<a href="https://note.com/techi_yan/n/n464038d08d06" target="_blank" rel="noopener noreferrer">ミニオンビルド日記</a></p>
+</section>
+
+<section id="inago" data-t="走って戦う「イナゴ」">
+  <h1>走るだけで敵が爆発する「イナゴビルド」</h1>
+  <p class="lead">物語が終わった人が、2人目のキャラで遊ぶ形です。最初の1人目には向きません。</p>
+<h2>どんなしくみ？</h2><ol class="steps"><li><h3>走ると、虫の群れになって敵を攻撃する</h3><p>「クイーンズプロセッション」という技です。</p></li><li><h3>攻撃するたびに、自分も少し痛い</h3><p>この技のおまけです。</p></li><li><h3>痛みに反応して、鎧が爆発する</h3><p>「暗がりの姿」という鎧が、まわりの敵を巻きこみます。</p></li></ol><h2>作るのに必要なもの</h2><div class="two"><div><h3>キャラ</h3><p>ハントレスの「リチュアリスト」。レベル90くらい。</p></div><div><h3>鍵になるパッシブ「王への献身」</h3><p>最初は取れません。リチュアルのボス「ボダック」を倒し、アトラスで「神秘の儀式」を取ったあと、「女王のリチュアル」で霧の女王を倒して、その死体にリチュアルサクリファイスを使います。</p></div><div><h3>お金</h3><p>2神くらいから。先に「王への献身」を取れるようにしてから買います。</p></div></div><div class="tw"><table><tr><th>場所</th><th>装備</th><th>見る所</th></tr><tr><td>弓</td><td>周縁</td><td>いちばん安い物</td></tr><tr><td>矢筒</td><td>魔術の引き絞り</td><td>最大マナ220以上</td></tr><tr><td>頭</td><td>評議会の精神</td><td>マナの8%以上の雷ダメージ</td></tr><tr><td>鎧</td><td>暗がりの姿（ルーンマスター）</td><td>シャドウイリュージョンのレベル18</td></tr><tr><td>手</td><td>ナイトスケール</td><td>サイレンスケールのレベル18</td></tr><tr><td>腰</td><td>臆病者の遺産</td><td>いちばん安い物</td></tr><tr><td>首</td><td>太陽のアミュレット</td><td>マナ150、スピリット40</td></tr><tr><td>指輪3つ</td><td>黄色い指輪</td><td>マナ150、耐性の合計60</td></tr><tr><td>靴</td><td>黄色い靴</td><td>移動スピード35%、耐性の合計60、回避力300</td></tr></table></div><h2>走る前の確認</h2><p>火・冷気・雷の耐性75%、アーマー1,250以上、最大マナ2,500以上、スピリット140以上。アーマーが足りないと、自分の技の痛みで動けなくなります。</p><p>パッシブは、マインドオーバーマター、エルドリッチバッテリー、アイアンリフレックスを先に取ります。最後に取る「カオスイノキュレーション」でライフが1になり、マナが体力のかわりになります。順番を守らないと、とても危険です。</p><p>ダメージ反射の付いたマップには行きません。壁や大きな敵にぶつかると止まるので、広い道を走ります。</p><p class="small">記事の数字は計算上のもので、書いた人もまだ走らせていません。鎧の動きが更新で直されると、使えなくなるかもしれません。</p><p class="src">元の記事（てちやん、note）：<a href="https://note.com/techi_yan/n/n9785b7a7f6df" target="_blank" rel="noopener noreferrer">走るだけで敵が爆発する「イナゴビルド」</a></p>
+</section>
+
+<section id="words" data-g="ことばと出典" data-t="ことば帳">
+  <h1>ことば帳</h1>
+  <p class="lead">わからない言葉が出たら、ここへ戻ってきましょう。</p>
+  <dl class="words" id="wl"></dl>
+</section>
+
+<section id="about" data-t="出典（教える人用）">
+  <h1>出典と、遊ぶ前の確認</h1>
+  <p>2026年12月29日に調べた、バージョン1.0の内容です。更新で変わることがあります。</p>
+  <h2>本体で確かめてほしい所</h2>
+  <ul>
+    <li>PS5のボタン配置。公式の一覧は見つからず、情報サイト2つを見くらべた内容です。</li>
+    <li>PS5での招待の手順と、「落ちた物の分けかた」のメニューの名前。</li>
+    <li>PS Plusは不要と、開発元のスタッフが1.0より前に答えています。1.0後の公式の記載は見つかっていません。</li>
+    <li>技の石の「最初の穴は2つ」は、攻略サイトの情報です。</li>
+  </ul>
+  <h2>noteの記事をもとにしたページ</h2>
+  <p>「物語でこまったら」と「物語のあと」の章は、てちやんさんのnoteの記事を短くまとめ直したものです。1.0.1で確認したと書かれた、2026年12月28〜29日ごろの内容です。</p>
+  <ul>
+    <li>個人の体験と計算をもとにした記事です。おすすめの順番や「楽・さける」の分けかたは、書いた人の考えです。</li>
+    <li>書いた人はPC版です。PS5での操作は、本体で確かめてください。</li>
+    <li>品物の値段は毎日変わります。書いてある値段は目安です。</li>
+    <li>くわしい図や計算、画面の写真は、各ページの下のリンクから元の記事で見られます。</li>
+  </ul>
+  <h2>教える人の感想・目安が入っている所</h2>
+  <p>キャラの「こんな人に」と、「はじめてでも選びやすい」の印は、戦いかたから付けた目安です。公式の評価ではありません。</p>
+  <h2>参考にしたページ</h2>
+  <ul class="small" style="word-break:break-all">
+    <li>PoE2DB 日本語版（名前と効果）https://poe2db.tw/jp/</li>
+    <li>PlayStation 公式 https://www.playstation.com/ja-jp/games/path-of-exile-2/</li>
+    <li>4Gamer https://www.4gamer.net/games/486/G048642/20261109020/</li>
+    <li>GAME Watch https://game.watch.impress.co.jp/docs/preview/2158550.html</li>
+    <li>Maxroll（スピリット・試練）https://maxroll.gg/poe2/resources/spirit-guide</li>
+    <li>PoExile（PS5の操作）https://poexile.com/controller/</li>
+    <li>Gamerch（PS5の操作・パーティ）https://gamerch.com/poe2/1029998</li>
+    <li>allthings.how（PCの操作）https://allthings.how/path-of-exile-2-pc-controls/</li>
+    <li>RaidDex（やられたとき・協力プレイ）https://raiddex.com/en/path-of-exile-2/guides/party-coop</li>
+    <li>てちやん「【POE2】初心者ガイド。はじめての人は、ここから」と、つながっている記事23本（note） https://note.com/techi_yan/n/n02572d8a3ace</li>
+    <li>1.0 パッチノートの写し https://exilesbase.com/poe2/patch-notes/1.0.0</li>
+  </ul>
+  <p class="small">個人が作った説明用の資料です。絵は自作で、ゲームの画像は使っていません。</p>
+</section>
+</main>
+<div id="foot"><button id="prev">前へ</button><button id="next">次へ</button></div>
+<div id="pop" class="hide" role="status"></div>
+<script>
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return Array.from((r||document).querySelectorAll(s))};
+var mem={get:function(k,d){try{var v=localStorage.getItem('poe2intro.'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+  set:function(k,v){try{localStorage.setItem('poe2intro.'+k,JSON.stringify(v))}catch(e){}}};
+// SVG の部品をボタンとして使う(マウスとキーボードの両方)
+function press(el,name,fn){el.setAttribute('tabindex','0');el.setAttribute('role','button');el.setAttribute('aria-label',name);
+  el.addEventListener('click',fn);el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();fn()}})}
+
+/* 宝石の絵 */
+var GC={r:['#f08a9b','#d8475f','#bf2f4b','#7f1a30'],g:['#8fe0b8','#3daa78','#1b7f55','#0f5236'],b:['#a5c1f7','#5583dd','#2d5cc0','#1b3a80'],y:['#f7e2ab','#e6c273','#d9ae55','#8d6a20']};
+function gem(k){var c=GC[k];return '<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,4 90,27 90,73 50,96 10,73 10,27" fill="'+c[2]+'"/>'
+ +'<polygon points="50,4 90,27 70,38 50,27" fill="'+c[1]+'"/><polygon points="50,4 10,27 30,38 50,27" fill="'+c[0]+'"/>'
+ +'<polygon points="10,27 30,38 30,62 10,73" fill="'+c[1]+'"/><polygon points="50,96 90,73 70,62 50,73" fill="'+c[3]+'"/><polygon points="90,27 90,73 70,62 70,38" fill="'+c[3]+'" opacity=".75"/>'
+ +'<polygon points="50,27 70,38 70,62 50,73 30,62 30,38" fill="'+c[1]+'"/><polygon points="50,27 70,38 30,62 30,38" fill="'+c[0]+'" opacity=".6"/></svg>'}
+$$('[data-gem]').forEach(function(e){e.innerHTML=gem(e.dataset.gem);var s=e.firstChild;s.style.cssText=e.hasAttribute('data-big')?'width:7rem;height:7rem;display:block':'width:3.2rem;height:3.2rem;display:block'});
+$$('[data-bin]').forEach(function(e){e.innerHTML='<svg viewBox="0 0 60 80" style="width:3rem;height:4rem;display:block" aria-hidden="true"><path d="M22 14v18Q8 40 8 56a22 20 0 0 0 44 0Q52 40 38 32V14z" fill="#fff" stroke="#4c5f5c" stroke-width="3"/><path d="M11 50h38q4 23-19 23T11 50z" fill="'+e.dataset.bin+'"/><rect x="19" y="4" width="22" height="11" rx="3" fill="#d9ae55"/></svg>'});
+$('#heroGem').innerHTML='<svg viewBox="0 0 400 338" role="img" aria-label="大きな技の石に、小さなサポートの石が3つつながっている絵"><g stroke="#d9ae55" stroke-width="5"><path d="M200 160L70 70M200 160L345 85M200 160L215 300"/></g>'
+ +'<svg x="110" y="65" width="190" height="190">'+gem('b')+'</svg>'+[[70,66,'r'],[342,84,'g'],[215,292,'y']].map(function(p){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="37" fill="#0d251e" stroke="#d9ae55" stroke-width="5"/><svg x="'+(p[0]-26)+'" y="'+(p[1]-26)+'" width="52" height="52">'+gem(p[2])+'</svg>'}).join('')+'</svg>';
+
+/* ことば */
+var W={
+'ライフ':'体力のこと。左下の赤い玉。なくなるとやられます。',
+'マナ':'技を使うための力。右下の青い玉。時間がたつと少しずつ戻ります。',
+'スキルジェム':'技のもとになる石。1つで技が1つ使えます。',
+'サポートジェム':'技の石に付ける石。技の数や大きさ、速さなどを変えます。',
+'原石':'まだ何の技でもない石。使うと、好きな技やサポートを選べます。',
+'タグ':'技の種類をあらわす札。サポートが合うかどうかの目印です。',
+'スピリット':'つけっぱなしの技に使う枠。オンにしている間、枠を使い続けます。',
+'ライフフラスコ':'赤い玉を回復するびん。使ってもなくならず、敵を倒すとたまります。',
+'チャーム':'ベルトに付ける自動のお守り。条件がそろうと勝手に働きます。',
+'チェックポイント':'やられたときに戻る場所。着くとライフやびんも回復します。',
+'耐性':'火・冷気・雷などに強くなる数字。基本の上限は75%です。',
+'パッシブツリー':'レベルアップでもらえるポイントで進む、成長の道。',
+'アセンダンシー':'キャラごとの上級職。試練をクリアすると選べます。',
+'宝飾職人のオーブ':'技の石の穴を増やす物。見習いで3つ、上級で4つ、完全で5つになります。',
+'オーブ':'装備を強くしたり、作り変えたりする石。お金のかわりにもなります。',
+'ゴールド':'ゲームのお金。買い物や、成長の道の取り直しに使います。',
+'ドロップ':'敵や箱から物が落ちること。落ちた物そのものも指します。',
+'ビルド':'技・装備・成長の道の組み合わせ。「自分の育てかた」のこと。',
+'ミニオン':'自分のかわりに戦う、呼び出した仲間。',
+'リーグ':'遊ぶ世界の区分け。数か月ごとに新しいリーグが始まり、みんな最初から遊びます。',
+'アクト':'物語の章。全部で6つあります。',
+'パーティ':'一緒に遊ぶ仲間の組。最大6人です。',
+'隠れ家':'自分だけの家。4章で、お願いごとを進めるともらえます。',
+'神のオーブ':'高い買い物に使うオーブ。拾ったら、使わずに取っておきます。',
+'名誉':'セケマの試練だけの、もう1つの体力。0になると失敗です。',
+'ウェイストーン':'物語のあとのマップに入るための石。1回使うとなくなります。',
+'ティア':'ウェイストーンの強さの数字。高いほど敵が強く、ごほうびも良くなります。',
+'アトラスパッシブ':'物語のあと専用の成長の道。自分ではなく、マップを良くします。',
+'石板':'マップにおまけを足す板。ごほうびも敵も増えます。',
+'シュライン':'マップに立つ石碑。さわると、しばらく自分が強くなります。'};
+$('#wl').innerHTML=Object.keys(W).map(function(k){return '<div><dt>'+k+'</dt><dd>'+W[k]+'</dd></div>'}).join('');
+var pop=$('#pop');
+function hidePop(){pop.classList.add('hide');pop.from=null}
+$$('dfn').forEach(function(d){press(d,d.textContent+'の説明を出す',function(){
+  if(pop.from===d){hidePop();return}
+  pop.innerHTML='<b>'+d.textContent+'</b>'+W[d.textContent];pop.classList.remove('hide');pop.from=d;
+  var r=d.getBoundingClientRect(),w=pop.offsetWidth;
+  pop.style.left=Math.max(8,Math.min(r.left,innerWidth-w-16))+scrollX+'px';
+  var below=r.bottom+8+pop.offsetHeight<innerHeight;pop.style.top=(below?r.bottom+8:r.top-pop.offsetHeight-8)+scrollY+'px'})});
+document.addEventListener('click',function(e){if(!e.target.closest('dfn,#pop'))hidePop()});
+
+/* ページの切り替え */
+var S=$$('main>section'),seen=mem.get('seen',[]),cur=-1;
+$('#list').innerHTML=S.map(function(s,i){return (s.dataset.g?'<li class="grp"><button aria-expanded="false">'+s.dataset.g+'</button></li>':'')+'<li><button data-i="'+i+'" title="'+s.dataset.t+'" aria-label="'+s.dataset.t+'"><span class="n">'+(i+1)+'</span><span class="t">'+s.dataset.t+'</span></button></li>'}).join('');
+function fold(h,open){h.firstChild.setAttribute('aria-expanded',String(open));for(var l=h.nextElementSibling;l&&!l.classList.contains('grp');l=l.nextElementSibling)l.classList.toggle('fold',!open)}
+$$('#list .grp').forEach(function(h,k){h.firstChild.onclick=function(){fold(h,h.firstChild.getAttribute('aria-expanded')!=='true')};fold(h,false)});
+function go(i,keep){if(i<0||i>=S.length)return;
+  if(cur>=0&&i>cur&&seen.indexOf(S[cur].id)<0){seen.push(S[cur].id);mem.set('seen',seen)}
+  cur=i;hidePop();S.forEach(function(s,k){s.classList.toggle('hide',k!==i)});
+  var li=$('#list [data-i="'+i+'"]').parentNode;if(li.classList.contains('fold')){$$('#list .grp').forEach(function(h){fold(h,false)});for(var h=li;!h.classList.contains('grp');)h=h.previousElementSibling;fold(h,true)}
+  $$('#list [data-i]').forEach(function(b,k){if(k===i)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');b.classList.toggle('seen',seen.indexOf(S[k].id)>=0)});
+  $('#prev').disabled=i===0;$('#next').disabled=i===S.length-1;
+  $('#list [aria-current]').scrollIntoView({block:'nearest'});
+  if(!keep)history.pushState(null,'','#'+S[i].id);scrollTo(0,0)}
+function fromHash(){var i=S.findIndex(function(s){return '#'+s.id===location.hash});go(i<0?0:i,true)}
+addEventListener('popstate',fromHash);
+$('#list').addEventListener('click',function(e){var b=e.target.closest('[data-i]');if(b){go(+b.dataset.i);if(innerWidth<=900)shut(true)}});
+$('#prev').onclick=function(){go(cur-1)};$('#next').onclick=function(){go(cur+1)};
+function shut(v){document.body.classList.toggle('shut',v);$('#pull').textContent=v?'ひらく':'とじる';$('#pull').setAttribute('aria-expanded',String(!v));mem.set('shut',v)}
+$('#pull').onclick=function(){shut(!document.body.classList.contains('shut'))};
+addEventListener('keydown',function(e){if(e.ctrlKey||e.altKey||e.metaKey||e.target.matches('input'))return;
+  if(e.key==='ArrowRight')go(cur+1);else if(e.key==='ArrowLeft')go(cur-1);else if(e.key==='m'||e.key==='M')$('#pull').click();else if(e.key==='Escape')hidePop()});
+function fs(n){document.documentElement.style.setProperty('--fs',n+'px');$$('[data-fs]').forEach(function(b){b.classList.toggle('on',+b.dataset.fs===n)});mem.set('fs',n)}
+$$('[data-fs]').forEach(function(b){b.onclick=function(){fs(+b.dataset.fs)}});
+$('#full').onclick=function(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen()};
+document.addEventListener('fullscreenchange',function(){$('#full').textContent=document.fullscreenElement?'全画面をやめる':'全画面にする'});
+
+/* 画面の見かた */
+var HUD=[['ライフ（体力）','赤い玉。敵に当たると減ります。空になるとやられるので、半分になったら回復します。',85,385,62],
+['マナ','青い玉。技を使うと減り、時間がたつと戻ります。空になると、使えない技が出ます。',815,385,62],
+['フラスコ','回復のびん。赤い玉用と青い玉用があります。',205,415,38],
+['技のボタン','今使える技が並びます。暗くなっている技は、まだ使えません。',600,414,52],
+['自分','これが自分のキャラ。いつも画面の真ん中あたりにいます。',450,215,50],
+['敵','頭の上の赤い線が、敵の体力。なくなると倒せます。',640,150,46],
+['落ちた物','名前が出ている物は拾えます。近くへ行って拾いましょう。',290,250,56],
+['地図','今いる場所の地図。通った所が見えるようになります。',815,75,58]];
+(function(){var s='<rect width="900" height="470" rx="14" fill="#0f2a22"/><path d="M0 330Q200 250 420 300T900 230V120Q700 170 480 130T0 190Z" fill="#1b4236"/>'
+ +'<circle cx="85" cy="385" r="50" fill="#5c1626"/><path d="M36 375a50 50 0 1 0 98 0z" fill="#d8475f"/><circle cx="815" cy="385" r="50" fill="#1b3a80"/><path d="M766 365a50 50 0 1 0 98 0z" fill="#5583dd"/>'
+ +'<rect x="182" y="393" width="18" height="44" rx="6" fill="#d8475f"/><rect x="210" y="393" width="18" height="44" rx="6" fill="#5583dd"/>'
+ +[553,585,617].map(function(x,i){return '<rect x="'+x+'" y="400" width="28" height="28" rx="5" fill="'+['#d9ae55','#3daa78','#2f5f51'][i]+'"/>'}).join('')
+ +'<circle cx="450" cy="195" r="13" fill="#eaf3ee"/><path d="M430 246q0-36 20-36t20 36z" fill="#eaf3ee"/>'
+ +'<circle cx="640" cy="148" r="15" fill="#92a89f"/><path d="M618 186q0-26 22-26t22 26z" fill="#92a89f"/><rect x="612" y="118" width="56" height="6" fill="#5c1626"/><rect x="612" y="118" width="36" height="6" fill="#e2556b"/>'
+ +'<rect x="243" y="236" width="94" height="27" fill="#101513" stroke="#a3a3ff"/><text x="290" y="255" fill="#a3a3ff" font-size="15" text-anchor="middle">青い弓</text>'
+ +'<path d="M775 60h36v-22h34v50h-24v24h-46z" fill="none" stroke="#b3cdc2" stroke-width="3"/><circle cx="811" cy="75" r="5" fill="#d9ae55"/>';
+ $('#hud').innerHTML=s+HUD.map(function(h){return '<g class="h"><circle class="ring" cx="'+h[2]+'" cy="'+h[3]+'" r="'+h[4]+'"/><circle cx="'+h[2]+'" cy="'+h[3]+'" r="'+h[4]+'" fill="transparent"/></g>'}).join('');
+ var show=function(i){$$('#hud .h').forEach(function(g,k){g.classList.toggle('on',k===i)});$('#hudSay').innerHTML='<h2 style="margin:1rem 0 .2rem">'+HUD[i][0]+'</h2><p>'+HUD[i][1]+'</p>'};
+ $$('#hud .h').forEach(function(g,i){press(g,HUD[i][0],function(){show(i)})});show(0)})();
+
+$$('#dev button').forEach(function(b){b.onclick=function(){dev(b.dataset.d)}});
+function dev(d){$$('#dev button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.d===d)});$$('[data-dev]').forEach(function(e){e.classList.toggle('hide',e.dataset.dev!==d)});mem.set('dev',d)}
+
+/* キャラクター。w: 戦いかた(near 近く / far 遠く / mag 魔法 / pet 仲間 / var 変身 / hid 罠) */
+var C=[
+{n:'ソーサラー',s:'女性',a:[7,7,15],x:262,y:135,w:['far','mag'],easy:1,arm:'杖など（火・氷・雷の魔法）',d:'火・氷・雷の魔法を、離れた場所から放ちます。氷で敵を凍らせて、足止めもできます。',f:'魔法使いになりたい人。はでな技が好きな人。',k:'スパーク、アイスノヴァ、ファイヤーボール',up:'ストームウィーバー、クロノマンサー、ヴァラシュタの弟子',i:'M0 20V-6M-9-8Q-12-20 0-24Q12-20 9-8Q0 0-9-8M-14 4l4 2M14 4l-4 2'},
+{n:'ウィッチ',s:'女性',a:[7,7,15],x:378,y:135,w:['far','mag','pet'],easy:1,arm:'杖など（闇の魔法と仲間）',d:'ガイコツなどの仲間を呼び、かわりに戦ってもらえます。骨や闇の魔法も使います。',f:'自分は後ろにいたい人。仲間をたくさん連れたい人。',k:'スケルトンスナイパー、ゾンビ蘇生、コンテージョン',up:'インファーナリスト、ブラッドメイジ、リッチ',i:'M-15-4a15 15 0 1 1 30 0q0 8-6 11v8h-18v-8q-6-3-6-11M-6-3v2M6-3v2M-3 15v-5M3 15v-5'},
+{n:'モンク',s:'男性',a:[7,11,11],x:432,y:250,w:['near'],arm:'クォータースタッフ（長い棒）',d:'身軽に動いて、長い棒で素早く連続攻撃。力をためて、雷などの大技につなげます。',f:'カンフー映画のような動きが好きな人。',k:'フォーリングサンダー',up:'マーシャルアーティスト、インヴォーカー、チャユラの信奉者',i:'M-18 18L18-18M-20 12l8 8M12-20l8 8'},
+{n:'シャドウ',s:'男性',a:[7,11,11],x:492,y:357,w:['near','hid'],arm:'短剣とトラップ（罠）',d:'隠れて近づき、罠と短剣で一気に倒します。操作は少し難しめと言われています。',f:'こっそり動くのが好きな人。考えて仕掛けたい人。',k:'フリージングトラップ、ヴァイパーストライク',up:'アサシン、インフィルトレイター',i:'M16-20L2 6l-8-6zM-10-4L6 10M-4 4l-12 14'},
+{n:'レンジャー',s:'女性',a:[7,15,7],x:566,y:470,w:['far'],easy:1,arm:'弓',d:'動きながら、遠くから弓で攻撃します。敵に近づかなくていいのが強みです。',f:'敵に近づくのが怖い人。身軽に動きたい人。',k:'ライトニングアロー、アイスショット',up:'デッドアイ、パスファインダー',i:'M-8-22Q22 0-8 22M-8-22V22M-20 0H18M12-5l6 5-6 5'},
+{n:'ハントレス',s:'女性',a:[7,15,7],x:462,y:512,w:['near','far'],arm:'スピア（槍）',d:'槍で突いたり投げたり。近づいて攻撃したら、さっと離れます。',f:'近くも遠くも、両方やってみたい人。',k:'ワーリングスラッシュ、ライトニングスピア',up:'アマゾン、スピリットウォーカー、リチュアリスト',i:'M-18 18L8-8M20-20L4-12l8 8z'},
+{n:'デュエリスト',s:'男性',a:[11,11,7],x:350,y:512,w:['near'],arm:'剣',d:'剣の技をつなげて戦い、敵の攻撃を受け流して反撃します。操作は多めです。',f:'剣士が好きな人。タイミングを合わせるのが得意な人。',k:'チャージスラッシュ、ブラッディドブレード、サイクロン',up:'武具マスター、ナイト',i:'M18-20L-6 6M18-20l-2 9-18 17M-14 0L2 14M-8 8l-9 10'},
+{n:'マーセナリー',s:'男性',a:[11,11,7],x:236,y:512,w:['far'],arm:'クロスボウ',d:'弾の種類を使い分けて撃ちます。近くにも遠くにも対応できます。',f:'撃つゲームをやったことがある人。',k:'フラグメンテーションラウンド、パーマフロストボルト',up:'タクティシャン、ウィッチハンター、ジェムリングリージョネア',i:'M-20-6Q0-24 20-6M0-20V20M-20-6L0 4L20-6M-5 14h10'},
+{n:'ウォーリアー',s:'男性',a:[15,7,7],x:92,y:490,w:['near'],easy:1,arm:'メイス（重いこん棒）',d:'重い一撃で敵をひるませます。鎧と盾で体が丈夫。攻撃はゆっくりです。',f:'ドカンとたたきたい人。すぐやられるのが心配な人。',k:'ローリングスラム、ボーンシャッター',up:'タイタン、ウォーブリンガー、キタヴァの鍛冶屋',i:'M-18 20L4-2M2-16L16-2l-7 7L-5-9zM12-20l8 8'},
+{n:'ドルイド',s:'男性',a:[11,7,11],x:160,y:310,w:['near','mag','var'],arm:'タリスマン（変身のお守り）など',d:'クマ・オオカミ・飛竜に変身して戦います。自然の魔法も使えます。',f:'動物や変身が好きな人。',k:'パウンス、ボルケーノ',up:'オラクル、シャーマン',i:'M-10 12Q-10 0 0 0T10 12Q8 18 0 15Q-8 18-10 12M-15-4v-4M-6-12v-5M6-12v-5M15-4v-4'}];
+(function(){
+ $('#tri').innerHTML='<polygon points="320,50 40,560 600,560" fill="none" stroke="#2f5f51" stroke-width="3"/>'
+  +[['知性',320,34,'#a5c1f7','middle'],['筋力',10,592,'#f08a9b','start'],['器用さ',630,592,'#8fe0b8','end']].map(function(t){return '<text x="'+t[1]+'" y="'+t[2]+'" fill="'+t[3]+'" font-size="22" font-weight="700" text-anchor="'+t[4]+'">'+t[0]+'</text>'}).join('')
+  +C.map(function(c){return '<g class="c" transform="translate('+c.x+' '+c.y+')"><circle r="35"/><path d="'+c.i+'"/><text y="55">'+c.n+'</text></g>'}).join('');
+ var opt=[['all','全員見る'],['easy','はじめてでも選びやすい'],['far','遠くから攻撃'],['near','近くで戦う'],['mag','魔法を使う'],['pet','仲間に戦ってもらう'],['var','変身する'],['hid','隠れて罠をしかける']];
+ $('#want').innerHTML=opt.map(function(o,i){return '<button data-w="'+o[0]+'" aria-pressed="'+(i===0)+'">'+o[1]+'</button>'}).join('');
+ var G=$$('#tri .c'),ok=function(c,w){return w==='all'||(w==='easy'?!!c.easy:c.w.indexOf(w)>=0)};
+ function show(i){var c=C[i];G.forEach(function(g,k){g.classList.toggle('on',k===i)});
+  $('#cd').innerHTML='<h2>'+c.n+'</h2><p class="small" style="margin:0 0 .5rem">'+c.s+(c.easy?'。はじめてでも選びやすい':'')+'</p><p>'+c.d+'</p>'
+  +[['筋力','#d8475f'],['器用さ','#3daa78'],['知性','#5583dd']].map(function(b,k){return '<div class="bar"><span>'+b[0]+'</span><i style="width:'+Math.round(c.a[k]/15*100)+'%;background:'+b[1]+'"></i></div>'}).join('')
+  +'<dl><dt>こんな人に</dt><dd>'+c.f+'</dd><dt>主な武器</dt><dd>'+c.arm+'</dd><dt>代表的な技</dt><dd>'+c.k+'</dd><dt>なれる上級職</dt><dd>'+c.up+'</dd></dl>'}
+ G.forEach(function(g,i){press(g,C[i].n,function(){show(i)})});
+ $$('#want button').forEach(function(b){b.onclick=function(){$$('#want button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});
+  G.forEach(function(g,k){g.classList.toggle('dim',!ok(C[k],b.dataset.w))});
+  var on=G.findIndex(function(g){return g.classList.contains('on')});if(!ok(C[on],b.dataset.w))show(C.findIndex(function(c){return ok(c,b.dataset.w)}))}});
+ show(0)})();
+
+/* スキルの表 */
+var K=[['スパーク','杖の魔法','電気の火花がいくつも、ふらふらと飛び回る',['スペル','投射物','雷','持続時間']],
+['ファイヤーボール','杖の魔法','大きな火の玉。当たると爆発する',['スペル','投射物','範囲効果','火']],
+['アイスノヴァ','杖の魔法','自分のまわりに氷の輪が広がり、敵を冷やす',['スペル','範囲効果','冷気','持続時間']],
+['ライトニングアロー','弓','当たると、近くの敵にも雷が飛ぶ矢',['アタック','投射物','範囲効果','雷']],
+['アイスショット','弓','当たると、後ろへ氷のかけらが飛び散る矢',['アタック','投射物','冷気']],
+['ローリングスラム','メイス','前に進みながら地面を2回たたく。2回目が大きい',['アタック','近接','範囲効果']],
+['ボーンシャッター','メイス','ふらついた敵をたたくと、衝撃が広がる',['アタック','近接','範囲効果']],
+['フォーリングサンダー','クォータースタッフ','棒を振り下ろす。力をためておくと雷も飛ぶ',['アタック','近接','投射物','範囲効果','雷']],
+['ワーリングスラッシュ','スピア','回って斬り、つむじ風を残す。離れると、はじける',['アタック','近接','範囲効果']],
+['ゾンビ蘇生','倒した敵など','倒した敵などを使って、ゾンビを呼ぶ。20秒間いる',['ミニオン','物理','持続時間']]];
+(function(){var T=['全部','スペル','アタック','投射物','範囲効果','持続時間','ミニオン'];
+ $('#skf').innerHTML=T.map(function(t){return '<button>'+t+'</button>'}).join('');
+ function f(t){$$('#skf button').forEach(function(b){b.setAttribute('aria-pressed',b.textContent===t)});
+  $('#skt').innerHTML='<tr><th>技の名前</th><th>使う物</th><th>どうなる？</th><th>札（タグ）</th></tr>'+K.filter(function(k){return t==='全部'||k[3].indexOf(t)>=0}).map(function(k){return '<tr><td>'+k[0]+'</td><td>'+k[1]+'</td><td>'+k[2]+'</td><td>'+k[3].map(function(x){return '<span class="tag">'+x+'</span>'}).join('')+'</td></tr>'}).join('')}
+ $$('#skf button').forEach(function(b){b.onclick=function(){f(b.textContent)}});f('全部')})();
+$('#spt').innerHTML='<tr><th>名前</th><th>付けると</th><th>代わりに</th><th>合う札</th></tr>'+[
+['マルチショット I','飛ぶものが2つ増える','ダメージが35%、使う速さが20%下がる','投射物'],
+['貫通 I','敵を1体つきぬけて、後ろにも当たる','つきぬけた後は20%弱い','投射物'],
+['連鎖 I','当たった後、別の敵へはね返る','はね返った後は30%弱い','投射物'],
+['分岐','当たると枝分かれする','分かれた分は30%弱い。マナも少し多く使う','投射物'],
+['アタックスピード増加 I','武器の攻撃が15%速くなる','なし','アタック'],
+['キャストスピード増加 I','魔法を唱えるのが15%速くなる','なし','スペル'],
+['効果範囲拡大 I','当たる広さが35%大きくなる','マナを30%多く使う','範囲効果'],
+['効果範囲集中','範囲のダメージが30%上がる','広さが半分になる','範囲効果'],
+['持続時間延長 I','効果が30%長く続く','マナを20%多く使う','持続時間'],
+['コスト軽減 I','使うマナが30%減る','なし（スピリットの技には使えない）','指定なし']
+].map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td><span class="tag">'+r[3]+'</span></td></tr>'}).join('');
+
+/* サポートの実験 */
+var LS=[{n:'ファイヤーボール',g:'r',t:['スペル','投射物','範囲効果','火']},{n:'スパーク',g:'b',t:['スペル','投射物','雷','持続時間']},{n:'ライトニングアロー',g:'g',t:['アタック','投射物','範囲効果','雷']}];
+var LP=[{n:'マルチショット I',t:'投射物',g:'g',s:'数が2つ増える',m:'飛ぶ数が増えました。そのかわり、1つ1つは弱くなり、使う速さも少し下がります。'},
+{n:'効果範囲拡大 I',t:'範囲効果',g:'b',s:'当たる広さが増える',m:'届く広さが大きくなりました。そのかわり、マナを多く使います。'},
+{n:'持続時間延長 I',t:'持続時間',g:'r',s:'長く残る',m:'消えるまでの時間がのびました。そのかわり、マナを多く使います。'},
+{n:'キャストスピード増加 I',t:'スペル',g:'b',s:'魔法が速くなる',m:'魔法を唱えるのが速くなりました。'},
+{n:'アタックスピード増加 I',t:'アタック',g:'g',s:'武器の攻撃が速くなる',m:'矢を射るのが速くなりました。'}];
+var lab={k:0,on:[],h:2,run:!matchMedia('(prefers-reduced-motion:reduce)').matches},FX={};
+function say(t){$('#say').textContent=t}
+function drawLab(){var k=LS[lab.k];
+ $$('#labSk button').forEach(function(b,i){b.setAttribute('aria-pressed',i===lab.k)});
+ var h='<div class="g">'+gem(k.g)+k.n+'</div>';
+ for(var i=0;i<lab.h;i++){var p=LP[lab.on[i]];h+='<span class="wire"></span><button class="hole" '+(p?'data-off="'+lab.on[i]+'" aria-label="'+p.n+'をはずす"':'disabled')+'><i>'+(p?gem(p.g):'')+'</i>'+(p?p.n:'空いている穴')+'</button>'}
+ $('#holes').innerHTML=h;
+ $$('#holes [data-off]').forEach(function(b){b.onclick=function(){tog(+b.dataset.off)}});
+ $('#sups').innerHTML=LP.map(function(p,i){var fit=k.t.indexOf(p.t)>=0,on=lab.on.indexOf(i)>=0;return '<button data-p="'+i+'" class="'+(fit?'':'no')+'" aria-pressed="'+on+'">'+gem(p.g)+'<span><b>'+p.n+'</b><br>'+(fit?p.s:'この技には合わない')+'</span></button>'}).join('');
+ $$('#sups button').forEach(function(b){b.onclick=function(){var i=+b.dataset.p;tog(i);var n=$('#sups [data-p="'+i+'"]');if(n)n.focus()}});
+ $('#orb').disabled=lab.h>=3;$('#orb').style.opacity=lab.h>=3?.4:1;
+ FX={many:lab.on.indexOf(0)>=0,area:lab.on.indexOf(1)>=0,dur:lab.on.indexOf(2)>=0,fast:lab.on.indexOf(3)>=0||lab.on.indexOf(4)>=0};shots=[];blasts=[];next=0;if(!lab.run)still()}
+function tog(i){var k=LS[lab.k],p=LP[i],at=lab.on.indexOf(i);
+ if(at>=0){lab.on.splice(at,1);say(p.n+'をはずしました。');}
+ else if(k.t.indexOf(p.t)<0){say(p.n+'は「'+p.t+'」の札がある技に付けます。'+k.n+'の札は「'+k.t.join('・')+'」なので、合いません。');return}
+ else if(lab.on.length>=lab.h){say(lab.h===2?'穴がいっぱいです。どれかをはずすか、「穴を1つ増やす」を押してみましょう。':'穴がいっぱいです。どれかをはずしましょう。');return}
+ else{lab.on.push(i);say(p.n+'：'+p.m)}
+ drawLab()}
+$('#labSk').innerHTML=LS.map(function(k){return '<button>'+k.n+'</button>'}).join('');
+$$('#labSk button').forEach(function(b,i){b.onclick=function(){lab.k=i;lab.on=[];say(LS[i].n+'の札は「'+LS[i].t.join('・')+'」です。下のサポートを押して、付けてみましょう。');drawLab()}});
+$('#orb').onclick=function(){if(lab.h<3){lab.h=3;drawLab();say('「宝飾職人のオーブ (見習い)」を使うと、穴が3つになります。上級で4つ、完全で5つです。')}};
+$('#clr').onclick=function(){lab.on=[];drawLab();say('全部はずしました。付ける前の動きです。')};
+$('#pause').onclick=function(){lab.run=!lab.run;this.textContent=lab.run?'動きを止める':'動かす'};
+var cv=$('#cv'),cx=cv.getContext('2d'),shots=[],blasts=[],next=0,clock=0,last=0;
+var FOE=[{x:640,y:85},{x:720,y:165},{x:640,y:245},{x:860,y:110},{x:860,y:225}].map(function(f){f.hit=0;return f}),ME={x:110,y:165};
+function cast(){var n=(lab.k===1?3:1)+(FX.many?2:0);for(var i=0;i<n;i++){var a=(i-(n-1)/2)*(lab.k===1?.3:.17),v=lab.k===2?560:lab.k===1?250:330;
+  shots.push({x:ME.x+30,y:ME.y,a:a,b:a,v:v,t:0,end:lab.k===1?(FX.dur?3.4:1.9):9,seed:Math.random()*9,done:[]})}}
+function step(dt){clock+=dt;next-=dt;if(next<=0){cast();next=(lab.k===1?2:1.5)*(FX.fast?.55:1)*(FX.many?1.2:1)}
+ var R=FX.area?125:62;
+ shots.forEach(function(s){s.t+=dt;if(lab.k===1)s.a=s.b+Math.sin(s.t*7+s.seed)*.9;
+  s.x+=Math.cos(s.a)*s.v*dt;s.y+=Math.sin(s.a)*s.v*dt;if(s.y<18||s.y>312){s.y=Math.max(18,Math.min(312,s.y));s.b=-s.b}
+  if(s.t>s.end||s.x>1010)s.dead=1;
+  FOE.forEach(function(f){if(s.dead||s.done.indexOf(f)>=0||Math.hypot(f.x-s.x,f.y-s.y)>27)return;f.hit=.25;s.dead=1;
+   if(lab.k===0){blasts.push({x:s.x,y:s.y,r:R,t:0});FOE.forEach(function(g){if(Math.hypot(g.x-s.x,g.y-s.y)<R+15)g.hit=.25})}
+   if(lab.k===2)FOE.forEach(function(g){if(g!==f&&Math.hypot(g.x-f.x,g.y-f.y)<(FX.area?260:125)){g.hit=.3;blasts.push({x:f.x,y:f.y,to:g,t:0})}})})});
+ shots=shots.filter(function(s){return !s.dead});blasts.forEach(function(b){b.t+=dt});blasts=blasts.filter(function(b){return b.t<.45});FOE.forEach(function(f){f.hit=Math.max(0,f.hit-dt)})}
+function body(x,y,c,r){cx.fillStyle=c;cx.beginPath();cx.arc(x,y-16,r*.62,0,7);cx.fill();cx.beginPath();cx.moveTo(x-r,y+26);cx.quadraticCurveTo(x-r,y-8,x,y-8);cx.quadraticCurveTo(x+r,y-8,x+r,y+26);cx.fill()}
+function paint(){cx.clearRect(0,0,1000,330);
+ body(ME.x,ME.y,'#eaf3ee',18);FOE.forEach(function(f){body(f.x,f.y,f.hit>0?'#fff':'#7d968c',18)});
+ blasts.forEach(function(b){var q=b.t/.45;cx.globalAlpha=1-q;if(b.to){cx.strokeStyle='#ffe58a';cx.lineWidth=5;cx.beginPath();cx.moveTo(b.x,b.y);for(var i=1;i<6;i++)cx.lineTo(b.x+(b.to.x-b.x)*i/6+(i%2?9:-9),b.y+(b.to.y-b.y)*i/6+(i%2?-7:7));cx.lineTo(b.to.x,b.to.y);cx.stroke()}
+  else{cx.fillStyle='#ff9d4d';cx.beginPath();cx.arc(b.x,b.y,b.r*Math.min(1,.4+q*1.6),0,7);cx.fill()}cx.globalAlpha=1});
+ shots.forEach(function(s){cx.save();cx.translate(s.x,s.y);cx.rotate(s.a);
+  if(lab.k===0){cx.fillStyle='#ff7a3d';cx.beginPath();cx.moveTo(-36,0);cx.lineTo(0,-13);cx.lineTo(0,13);cx.fill();cx.beginPath();cx.arc(0,0,14,0,7);cx.fill();cx.fillStyle='#ffe0a3';cx.beginPath();cx.arc(3,0,7,0,7);cx.fill()}
+  else if(lab.k===1){cx.strokeStyle='#bcd4ff';cx.lineWidth=4;cx.beginPath();cx.moveTo(-22,5);cx.lineTo(-10,-7);cx.lineTo(0,6);cx.lineTo(12,-3);cx.stroke()}
+  else{cx.strokeStyle='#ffe58a';cx.lineWidth=4;cx.beginPath();cx.moveTo(-36,0);cx.lineTo(8,0);cx.moveTo(-1,-7);cx.lineTo(9,0);cx.lineTo(-1,7);cx.stroke()}cx.restore()})}
+function still(){shots=[];blasts=[];next=0;for(var i=0;i<45;i++){step(1/60)}paint()}
+function loop(t){var dt=Math.min(.04,(t-last)/1000);last=t;if(lab.run&&!$('#support').classList.contains('hide')){step(dt);paint()}requestAnimationFrame(loop)}
+$('#pause').textContent=lab.run?'動きを止める':'動かす';
+drawLab();say('まずは、何も付けていないファイヤーボール。下のサポートを押して、付けてみましょう。');requestAnimationFrame(loop);
+
+/* スピリットの枠(数は例) */
+(function(){var o=[['氷の力をまとう',30],['火の力をまとう',30],['仲間を1体連れる',40]],on=[];
+ function d(m){var u=on.reduce(function(a,i){return a+o[i][1]},0);$('#spk').innerHTML=o.map(function(x,i){return '<button aria-pressed="'+(on.indexOf(i)>=0)+'">'+x[0]+'（'+x[1]+'）</button>'}).join('');
+  $$('#spk button').forEach(function(b,i){b.onclick=function(){var a=on.indexOf(i),m;if(a>=0)on.splice(a,1);else if(u+o[i][1]>60)m='枠が足りません。残りは'+(60-u)+'です。どれかをオフにすると付けられます。';else on.push(i);d(m);$$('#spk button')[i].focus()}});
+  $('#spb').style.width=u/60*100+'%';$('#sps').textContent=m||(u?'60のうち、'+u+'を使っています。':'技を押して、オンにしてみましょう。')}d()})();
+
+/* 練習用のツリー */
+(function(){var N=[['スタート',400,350],['攻撃 +',300,290],['攻撃 +',200,240],['速さ +',110,170],['大きな攻撃',170,75,1],['ライフ +',400,255],['ライフ +',400,165],['大きな守り',400,65,1],['マナ +',500,290],['魔法 +',600,240],['範囲 +',690,170],['大きな魔法',630,75,1]],
+ E=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[0,8],[8,9],[9,10],[10,11],[2,6],[6,9]],on=[0],MAX=6;
+ function reach(set){var r=[0],ch=true;while(ch){ch=false;E.forEach(function(e){[[0,1],[1,0]].forEach(function(p){var a=e[p[0]],b=e[p[1]];if(r.indexOf(a)>=0&&set.indexOf(b)>=0&&r.indexOf(b)<0){r.push(b);ch=true}})})}return r}
+ function next(i){return E.some(function(e){return (e[0]===i&&on.indexOf(e[1])>=0)||(e[1]===i&&on.indexOf(e[0])>=0)})}
+ $('#tree').innerHTML=E.map(function(e){return '<line x1="'+N[e[0]][1]+'" y1="'+N[e[0]][2]+'" x2="'+N[e[1]][1]+'" y2="'+N[e[1]][2]+'"/>'}).join('')+N.map(function(n){return '<g class="p" transform="translate('+n[1]+' '+n[2]+')"><circle r="'+(n[3]?30:19)+'"/><text y="'+(n[3]?50:38)+'">'+n[0]+'</text></g>'}).join('');
+ function d(m){var left=MAX-on.length+1;$('#ptLeft').textContent='残り '+left+' ポイント';$('#ptSay').textContent=m||'目標の大きい丸を決めて、そこまで進んでみましょう。';
+  $$('#tree .p').forEach(function(g,i){g.classList.toggle('on',on.indexOf(i)>=0);g.classList.toggle('can',next(i))});
+  $$('#tree line').forEach(function(l,i){l.classList.toggle('on',on.indexOf(E[i][0])>=0&&on.indexOf(E[i][1])>=0)})}
+ document.addEventListener('backtostart',function(){on=[0];d()});
+ $$('#tree .p').forEach(function(g,i){press(g,N[i][0],function(){var m;if(i===0)m='ここが出発点です。となりの丸から取れます。';
+  else if(on.indexOf(i)>=0){var r=on.filter(function(x){return x!==i});if(reach(r).length===r.length)on=r;else m='先の丸がつながらなくなるので、先のほうから戻します。'}
+  else if(!next(i))m='まだ道がつながっていません。となりの丸から順番に進みます。';else if(on.length>MAX)m='ポイントを使い切りました。レベルが上がると、また1つもらえます。';
+  else{on.push(i);if(N[i][3])m='「'+N[i][0]+'」にとどきました！'}d(m)})});d()})();
+
+/* 最初の冒険 */
+(function(){var T=[['キャラクターを選んで、名前を付ける','一緒に遊ぶなら、リーグを合わせます。'],['「動く・よける・攻撃・回復」を試す','川岸に着いたら、敵のいない所で練習します。'],['落ちた武器を拾って、持ちかえる','今より数字が大きければ交代。'],['最初のボス「腐乱した粉屋」を倒す','大きく振りかぶったら、ころがってよけます。'],['町「クリアフェルの野営地」に着く','ここまで来たら、ひと休み。町に敵は出ません。'],['スキルジェムの原石で、新しい技を選ぶ','気になった技でOK。'],['サポートジェムを1つ付ける','札（タグ）が合うものを選びます。'],['パッシブツリーを1つ進める','レベルが上がっていたら、ポイントがあります。']],on=mem.get('todo',[]);
+ $('#todo').innerHTML=T.map(function(t,i){return '<li><label><input type="checkbox"'+(on.indexOf(i)>=0?' checked':'')+'><span><b>'+t[0]+'</b><br>'+t[1]+'</span></label></li>'}).join('');
+ var b=$$('#todo input');b.forEach(function(x){x.onchange=function(){mem.set('todo',b.map(function(y,i){return y.checked?i:-1}).filter(function(i){return i>=0}))}});
+ $('#todoClr').onclick=function(){b.forEach(function(x){x.checked=false});mem.set('todo',[])}})();
+
+/* 寄り道の一覧 */
+var SD=[
+[1,"フレイソーン","スピリット+30","spirit","儀式を終わらせて「霧の王」を倒し、頭蓋骨を使う"],
+[1,"クリアフェル","冷気耐性+10%","res","「ベイラ」を倒し、狼の頭を使う"],
+[1,"狩場","パッシブ+2","pas","「クロウベル」を倒し、本を使う"],
+[1,"オガムの農地","パッシブ+2","pas","小屋のリュートを、町のウーナに渡す"],
+[1,"オガムの邸宅","ライフ+20","etc","「キャンドルマス」を倒し、落とした物を使う"],
+[2,"ケス","パッシブ+2","pas","「大蛇の女王、カバラ」を倒し、本を使う"],
+[2,"デシャール","パッシブ+2","pas","遺書を拾って、町のシャンブリンに渡す"],
+[2,"デシャールの尖塔","雷耐性+10%","res","「ガルカーンの姉妹達」の像を調べる"],
+[2,"タイタンの谷","チャームの枠+1","etc","「骨の穴」とケスの近くで拾う2つの遺物を、祭壇に置く"],
+[3,"アザク湿原","スピリット+30","spirit","「沼地の魔女、イグナグドゥク」を倒し、頭蓋骨を使う"],
+[3,"ジャングルの遺跡","パッシブ+2","pas","「マイティ・シルバーフィスト」を倒し、本を使う"],
+[3,"ジクアニのマシナリウム","火耐性+10%","res","「黒き顎」を倒し、落とした物を使う"],
+[3,"アゴラット","パッシブ+2","pas","生贄の心臓を祭壇にささげる"],
+[3,"毒の地下聖堂","3つから1つ選ぶ","etc","毒の小瓶を、町のセルヴィに渡す"],
+[4,"旅の終わり","パッシブ+2","pas","お願いごと「闇の霧」を終わらせる"],
+[4,"祖先の試練","パッシブ+2","pas","「白猿のヤマ」を倒し、ヒネコラと話す"],
+[4,"ヒネコラの目","マナ+5%","etc","奥の広間で祈る"],
+[4,"死者の殿堂","力か耐性を3回選ぶ","res","3つの試練を終わらせる"],
+[4,"ワーカパヌ島","守りの力を1つ選ぶ","etc","大きなサメのヒレを、カイマナに渡す"],
+[4,"放棄された監獄","フラスコの回復量+30%","etc","「正義の女神」を調べる"],
+[5,"感染した納骨堂","スピリット+40","spirit","「ブライトの心臓」を壊し、頭蓋骨を使う"],
+[5,"大闘技場","パッシブ+2","pas","「スラックス」を倒し、町で本をもらう"],
+[5,"快楽の巣窟","パッシブ+2","pas","「芸人、アルマンド」を倒し、本を使う"],
+[5,"貯水槽","ライフ+5%","etc","虫の巣を壊し、もらった小瓶を飲む"],
+[6,"オリアナの夢","パッシブ+2","pas","「心砕けしオリアナ」を倒し、本を使う"],
+[6,"ジッグラトの避難所","パッシブ+2","pas","物語のあと、ドリヤニと話す"]];
+(function(){var on=mem.get('side',[]),t='all',F=[['all','全部'],['spirit','スピリット'],['pas','パッシブ'],['res','耐性'],['etc','そのほか'],['rest','まだの所']];
+ $('#sideF').innerHTML=F.map(function(f){return '<button data-t="'+f[0]+'">'+f[1]+'</button>'}).join('');
+ function n(){$('#sideN').textContent=SD.length+'か所のうち、'+on.length+'か所を取りました。'}
+ function d(){$$('#sideF button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.t===t)});n();
+  $('#side').innerHTML=[1,2,3,4,5,6].map(function(a){var r=SD.map(function(x,i){return x[0]===a&&(t==='all'||x[3]===t||(t==='rest'&&on.indexOf(x[1])<0))?'<li><label><input type="checkbox" data-n="'+x[1]+'"'+(on.indexOf(x[1])>=0?' checked':'')+'><span><b>'+x[1]+'</b>　'+x[2]+'<br>'+x[4]+'</span></label></li>':''}).join('');return r?'<h2>'+a+'章</h2><ul class="todo">'+r+'</ul>':''}).join('')||'<p>全部取りました。</p>'}
+ $('#side').onchange=function(e){var k=e.target.dataset.n;on=on.filter(function(x){return x!==k});if(e.target.checked)on.push(k);mem.set('side',on);n()};
+ $('#sideF').onclick=function(e){var b=e.target.closest('button');if(b){t=b.dataset.t;d()}};
+ document.addEventListener('backtostart',function(){on=[];t='all';mem.set('side',on);d()});d()})();
+
+/* 耐性の計算。章ごとに10%ずつ、物語のあとは60%引く。上限は75% */
+(function(){var a=$('#rA'),g=$('#rG');function d(){var p=+a.value*10,r=Math.min(75,g.value-p),k=1000-r*10;
+  $('#rAt').textContent=+a.value===6?'物語のあと':(+a.value+1)+'章';$('#rGt').textContent=g.value+'%';$('#rB').style.width=Math.min(100,k/16)+'%';
+  $('#rS').textContent='引かれるのは'+p+'%。実際の耐性は'+(r<0?'マイナス'+-r:r)+'%'+(g.value-p>75?'（上限の75%で止まります）':'')+'で、受けるダメージは'+k.toLocaleString()+'です。'}
+ a.oninput=g.oninput=d;document.addEventListener('backtostart',function(){a.value=0;g.value=40;d()});d()})();
+
+/* 拾った装備の仕分け */
+(function(){var Q={a:['今着けている物より、強いですか？',[['はい','b'],['いいえ','s']]],b:['着がえても、火・冷気・雷の耐性は足りますか？',[['はい','w'],['いいえ','k']]],
+  s:['町の店に売ります。ゴールドになります。'],w:['着ます！'],k:['まだ着ません。倉庫に取っておき、耐性を補えたら着ます。']};
+ function d(k){$('#dqQ').textContent=Q[k][0];$('#dqB').innerHTML=(Q[k][1]||[['最初から','a']]).map(function(o){return '<button data-k="'+o[1]+'">'+o[0]+'</button>'}).join('')}
+ $('#dqB').onclick=function(e){var b=e.target.closest('button');if(b){d(b.dataset.k);$('#dqB button').focus()}};document.addEventListener('backtostart',function(){d('a')});d('a')})();
+
+/* 失敗できないマップの確認 */
+(function(){$('#dgr').innerHTML=[['必要な中で、いちばん低いティアで入る','4つは6、広間は15。'],['ウェイストーンの効果は2つまで','効果が多いほど、復活できる回数がへります。'],['ドリヤニの「肉の縫合」を選ぶ','復活が1回増えます。'],['石板は入れない','敵が増えるためです。'],['火・冷気・雷の耐性が75%ある','廃屋敷と2つの広間は、混沌耐性も。'],['時間に余裕がある','途中でゲームが落ちて、入れなくなった人もいます。']].map(function(t){return '<li><label><input type="checkbox"><span><b>'+t[0]+'</b><br>'+t[1]+'</span></label></li>'}).join('');
+ document.addEventListener('backtostart',function(){$$('#dgr input').forEach(function(x){x.checked=false});$$('.qa details').forEach(function(x){x.open=false})})})();
+
+/* 最初の状態に戻す。押しまちがいを防ぐため、2回押したときだけ戻す。文字の大きさ・PS5/PC・メニューの開閉はそのまま */
+(function(){var b=$('#reset'),tm=0;function off(){clearTimeout(tm);tm=0;b.textContent='最初の状態に戻す'}
+ b.onclick=function(){if(!tm){b.textContent='もう一度押すと戻ります';tm=setTimeout(off,4000);return}
+  off();seen=[];mem.set('seen',seen);$('#todoClr').click();
+  $('#want button').click();$('#tri .c').dispatchEvent(new MouseEvent('click'));$('#hud .h').dispatchEvent(new MouseEvent('click'));$('#skf button').click();
+  lab.h=2;$('#labSk button').click();shots=[];blasts=[];next=0;if(!lab.run)$('#pause').click();
+  for(var p;(p=$('#spk [aria-pressed=true]'));)p.click();
+  document.dispatchEvent(new Event('backtostart'));go(0)}})();
+
+fs(mem.get('fs',20));dev(mem.get('dev','ps'));shut(innerWidth<=900||mem.get('shut',false));fromHash();
+</script>
+</body>
+</html>
