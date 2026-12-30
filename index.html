@@ -2,7 +2,8 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17382f">
 <title>はじめてのPoE2</title>
 <style>
 :root{
@@ -49,11 +50,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 #pull:hover{background:var(--velvet3)}
 main{margin-left:var(--menu);padding:2.4rem 3.4rem 6.5rem 4.4rem;transition:margin-left .28s ease}
 main>section{max-width:60rem;margin:0 auto}
+@media not all and (max-width:900px){@media not all and (max-height:500px) and (pointer:coarse){
 .shut #menu{width:3.2rem}
 .shut main{margin-left:3.2rem}
 .shut #menuTop,.shut #menuBottom,.shut #list .t{visibility:hidden}
 .shut #menuTop{height:1rem;padding:0}.shut #menuBottom{height:0;padding:0;border:0}
 .shut #list{padding:.2rem .3rem}
+}}
 
 /* 下の「前へ・次へ」 */
 #foot{position:fixed;right:1.4rem;bottom:1rem;display:flex;gap:.5rem;z-index:15}
@@ -148,6 +151,7 @@ kbd{font:inherit;font-weight:700;display:inline-block;min-width:2.1em;text-align
 #tree{width:100%;height:auto;display:block}
 #tree .p{cursor:pointer}#tree .p circle{fill:var(--velvet2);stroke:var(--velvet3);stroke-width:4}
 #tree .p.can circle{stroke:var(--onv2)}#tree .p.on circle{fill:var(--brass);stroke:var(--onv)}
+#tree .p .hit{fill:transparent!important;stroke:none!important}
 #tree .p:focus{outline:none}#tree .p:focus-visible circle{stroke:#fff;stroke-width:6}
 #tree text{fill:var(--onv);font-size:15px;text-anchor:middle;pointer-events:none}
 #tree line{stroke:var(--velvet3);stroke-width:5}#tree line.on{stroke:var(--brass)}
@@ -164,8 +168,10 @@ kbd{font:inherit;font-weight:700;display:inline-block;min-width:2.1em;text-align
 #list .grp button:before{content:"";flex:none;width:.5rem;height:.5rem;border-right:2.5px solid;border-bottom:2.5px solid;transform:rotate(-45deg);margin:0 .35rem;transition:transform .2s}
 #list .grp button[aria-expanded=true]:before{transform:rotate(45deg)}
 #list li.fold{display:none}
+@media not all and (max-width:900px){@media not all and (max-height:500px) and (pointer:coarse){
 .shut #list .grp{border-top:1.5px solid var(--velvet3);margin:.4rem .3rem;height:0;overflow:hidden}.shut #list .grp button{visibility:hidden}
 .shut #list li.fold{display:block}.shut #list{scrollbar-width:none}
+}}
 #side .todo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));column-gap:2.4rem;margin:.4rem 0}#side h2{margin:1.6rem 0 0}
 .qa{margin:1rem 0;border-top:1px solid var(--line)}
 .qa details{border-bottom:1px solid var(--line)}
@@ -178,28 +184,109 @@ main ol:not(.steps) li,main ul:not(.todo) li{margin:.2rem 0;max-width:38em}
 .rng input{width:100%;accent-color:var(--brass)}
 .rbar{height:1.6rem;border-radius:.8rem;background:#0d251e;overflow:hidden;margin-top:1rem}.rbar i{display:block;height:100%;background:#d8475f;transition:width .2s}
 @media(max-width:900px){.rng{grid-template-columns:1fr auto}.rng input{grid-row:2;grid-column:1/-1}}
-@media(max-width:900px){
-  body{word-break:normal;overflow-wrap:anywhere}
-  main{padding:1.4rem 1rem 6rem 3rem;margin-left:3.2rem}
-  body:not(.shut) #menu{box-shadow:0 0 0 100vw rgba(10,25,20,.55)}
-  .hero,.two,.chars{grid-template-columns:minmax(0,1fr)}.items{grid-template-columns:1fr 1fr}.words{columns:1}.holes{flex-wrap:wrap}
-  .hero h1{font-size:2rem}.stage{padding:1rem}
+/* スマホ(幅900px以下)。左の帯をやめて、下にボタン、目次は横から出す */
+.sp{display:none!important}
+#shade{display:none}
+@media (max-width:900px),(max-height:500px) and (pointer:coarse){
+  .sp{display:revert!important}.pc{display:none!important}
+  html{scroll-padding:1rem 0 6rem;-webkit-text-size-adjust:100%}
+  body{word-break:normal;overflow-wrap:anywhere;line-height:1.8;-webkit-tap-highlight-color:transparent}
+  body:not(.shut){overflow:hidden}
+  button,summary,label,dfn,svg [role=button]{touch-action:manipulation}
+  h1{font-size:1.6rem;margin-bottom:.7rem}
+  h1,h2,h3{word-break:auto-phrase;text-wrap:balance}
+  h2{font-size:1.25rem;margin:2.2rem 0 .5rem}
+  .lead{font-size:1.04rem}
+  main{margin:0;padding:max(1.3rem,env(safe-area-inset-top)) max(1rem,env(safe-area-inset-right)) calc(6.5rem + env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left))}
+
+  #menu{width:min(21rem,86vw);transition:transform .25s ease,visibility .25s;z-index:40;
+    padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom) env(safe-area-inset-left)}
+  .shut #menu{transform:translateX(-100%);visibility:hidden}
+  #pull{display:none}
+  #menuTop{display:flex;align-items:center;justify-content:space-between;padding:.5rem .6rem .5rem 1rem}
+  #menuClose{border:0;background:none;padding:0 .8rem;min-height:2.75rem}
+  #list{overscroll-behavior:contain}
+  #list button{min-height:2.75rem;font-size:.95rem}
+  #list .grp button{font-size:.88rem;padding:.4rem .45rem}
+  #menuBottom{white-space:normal;font-size:.85rem}
+  #menuBottom button{min-height:2.6rem;padding:.1rem .8rem}
+  #shade{display:block;position:fixed;inset:0;z-index:35;background:rgba(10,25,20,.55);transition:opacity .25s,visibility .25s}
+  .shut #shade{opacity:0;visibility:hidden}
+
+  #foot{left:0;right:0;bottom:0;gap:.5rem;background:var(--sheet);border-top:1px solid var(--line);
+    padding:.45rem max(.7rem,env(safe-area-inset-right)) calc(.45rem + env(safe-area-inset-bottom)) max(.7rem,env(safe-area-inset-left))}
+  #foot button{flex:1 1 0;min-width:0;min-height:2.9rem;box-shadow:none;border-radius:.7rem;padding:0 .3rem;font-size:.95rem;line-height:1.25}
+  #foot #toc{flex-grow:1.3;border-color:var(--line)}
+  #tocN{display:block;font-size:.74rem;font-weight:400;color:var(--ink2)}
+
+  #pop{position:fixed;left:.7rem!important;right:.7rem;top:auto!important;bottom:calc(4.4rem + env(safe-area-inset-bottom));max-width:none;z-index:30;
+    font-size:.95rem;box-shadow:0 0 0 1px rgba(255,255,255,.25),0 .4rem 1.4rem rgba(10,25,20,.4)}
+
+  .stage{padding:1rem .9rem;border-radius:.9rem}
+  .hero,.two,.chars{grid-template-columns:minmax(0,1fr)}
+  section>.stage:first-child{margin-top:0}
+  .hero{padding:1.4rem 1.1rem;gap:1rem}.hero h1{font-size:1.85rem}
+  #heroGem svg{display:block;max-width:15rem;margin:auto}#heroGem svg svg{max-width:none}
+  .two{gap:.7rem}
+  [data-big] svg{width:4.2rem!important;height:4.2rem!important}.gemrow>div,.gemrow>p{flex:1;min-width:0}
+  .items{grid-template-columns:1fr 1fr;gap:.6rem}.words{columns:1}
+  .steps>li{padding-left:2.7rem}
+  .pick button,#todoClr{min-height:2.75rem;font-size:.92rem;padding:.2rem .9rem}
+  .todo input{width:1.6rem;height:1.6rem}
+  .qa summary{padding:.75rem 0}
+  .rng{gap:.3rem .8rem}.rng input{height:2.6rem;margin:0}
+  .src{font-size:.85rem}.src a{display:inline-block;padding:.3rem 0}
+
+  /* 図の中の文字は、縮んでも読める大きさにする */
+  #tri .c text{font-size:23px}#tri>text{font-size:26px}
+  #tri .c:nth-of-type(6) text,#tri .c:nth-of-type(8) text{transform:translateY(25px)}
+  #tri,#tree,#hud{max-width:34rem;margin:auto}
+  #hud text{font-size:24px}
+  #hudSay h2{font-size:1.2rem}
+  #tree text{font-size:26px;transform:translateY(12px)}#tree .p circle{transform:scale(1.2)}
+
+  /* サポートの実験: 動きの絵を、押すボタンのすぐ上に置く */
+  #support .stage{display:flex;flex-direction:column}
+  #sups{order:1;margin:.9rem 0 0}#sups~.pick,#sups~.small{order:2}
+  .holes{width:100%}
+  .holes .g,.holes .hole{flex:1 1 0;width:auto;min-width:0}
+  .holes .g svg{width:3.8rem;height:3.8rem}.holes .hole i{width:3.1rem;height:3.1rem}.holes .hole svg{width:2.1rem;height:2.1rem}
+  .holes .wire{width:.5rem;flex:none}
+  #say{min-height:5.2em;align-items:flex-start}
+
+  /* 表。列が多い物は、1行を1枚のカードにする */
+  td:first-child{min-width:5.5em}
+  table.cards,table.cards tbody{display:block}
+  .cards tr{display:grid;gap:.15rem 0;padding:.7rem 0;border-bottom:1px solid var(--line)}
+  .cards tr.th,.cards td:empty{display:none}
+  .cards td{display:flex;gap:.7rem;padding:0;border:0;min-width:0}
+  #dev{display:grid;grid-template-columns:1fr 1fr}#dev button{padding:.2rem .3rem;font-size:.86rem;line-height:1.35}
+  .cards td>span.v{flex:1;min-width:0}
+  .cards td:first-child{font-size:1.04rem;color:var(--velvet)}
+  .cards td[data-l]:before{content:attr(data-l);flex:none;width:var(--lw,5.6em);font-size:.82rem;line-height:1.5;padding-top:.22rem;font-weight:400;color:var(--ink2)}
+  #move .cards tr{grid-template-columns:1fr auto;align-items:center;column-gap:.8rem}
+  #move .cards td:before{display:none}
+  #move .cards td:nth-child(3){grid-column:1/-1;color:var(--ink2)}
 }
+@media (min-width:600px) and (max-width:900px){.two{grid-template-columns:1fr 1fr;gap:1rem 1.6rem}}
+@media(max-height:500px) and (pointer:coarse){#foot button{min-height:2.4rem}#tocN{display:inline;margin-left:.5em}
+  #menu{width:min(34rem,86vw)}#menuBottom{display:flex;flex-wrap:wrap;align-items:center;gap:0 .4rem;padding:.3rem .8rem}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <nav id="menu" aria-label="目次">
-  <div id="menuTop"><div class="serif">はじめてのPoE2</div></div>
+  <div id="menuTop"><div class="serif">はじめてのPoE2</div><button id="menuClose" class="sp">とじる</button></div>
   <ol id="list"></ol>
   <div id="menuBottom">
     <div>文字 <button data-fs="17">小</button><button data-fs="20">中</button><button data-fs="24">大</button></div>
     <button id="full">全画面にする</button>
     <button id="reset">最初の状態に戻す</button>
-    <div style="color:var(--onv2);margin-top:.3rem">← → で移動、M で開閉</div>
+    <div class="pc" style="color:var(--onv2);margin-top:.3rem">← → で移動、M で開閉</div>
   </div>
   <button id="pull" aria-expanded="true">とじる</button>
 </nav>
+<div id="shade"></div>
 <main>
 
 <section id="start" data-g="はじめに" data-t="どんなゲーム？">
@@ -480,7 +567,7 @@ main ol:not(.steps) li,main ul:not(.todo) li{margin:.2rem 0;max-width:38em}
   <button id="todoClr" style="border:1.5px solid var(--line);background:var(--sheet);border-radius:2rem;padding:.2rem 1rem">チェックを全部はずす</button>
   <h2>物語は全部で6章</h2>
   <p>最初の章の町は「クリアフェルの野営地」、章の最後に待つのは「ジオノール伯爵」です。6章まで終わると、くり返し遊べる新しい冒険が始まります。</p>
-  <p>途中でこまったら、左の「物語でこまったら」を開きます。</p>
+  <p>途中でこまったら、<span class="pc">左</span><span class="sp">「もくじ」</span>の「物語でこまったら」を開きます。</p>
 </section>
 
 <section id="stuck" data-g="物語でこまったら" data-t="こまったときは">
@@ -625,10 +712,12 @@ main ol:not(.steps) li,main ul:not(.todo) li{margin:.2rem 0;max-width:38em}
   <p class="small">個人が作った説明用の資料です。絵は自作で、ゲームの画像は使っていません。</p>
 </section>
 </main>
-<div id="foot"><button id="prev">前へ</button><button id="next">次へ</button></div>
+<div id="foot"><button id="prev">前へ</button><button id="toc" class="sp" aria-controls="menu">もくじ<span id="tocN"></span></button><button id="next">次へ</button></div>
 <div id="pop" class="hide" role="status"></div>
 <script>
 'use strict';
+// スマホの画面かどうか。CSS の @media と同じ条件にする
+var SP=matchMedia('(max-width:900px),(max-height:500px) and (pointer:coarse)');
 var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return Array.from((r||document).querySelectorAll(s))};
 var mem={get:function(k,d){try{var v=localStorage.getItem('poe2intro.'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
   set:function(k,v){try{localStorage.setItem('poe2intro.'+k,JSON.stringify(v))}catch(e){}}};
@@ -700,19 +789,27 @@ function go(i,keep){if(i<0||i>=S.length)return;
   cur=i;hidePop();S.forEach(function(s,k){s.classList.toggle('hide',k!==i)});
   var li=$('#list [data-i="'+i+'"]').parentNode;if(li.classList.contains('fold')){$$('#list .grp').forEach(function(h){fold(h,false)});for(var h=li;!h.classList.contains('grp');)h=h.previousElementSibling;fold(h,true)}
   $$('#list [data-i]').forEach(function(b,k){if(k===i)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');b.classList.toggle('seen',seen.indexOf(S[k].id)>=0)});
-  $('#prev').disabled=i===0;$('#next').disabled=i===S.length-1;
+  $('#prev').disabled=i===0;$('#next').disabled=i===S.length-1;$('#tocN').textContent=(i+1)+' / '+S.length;
   $('#list [aria-current]').scrollIntoView({block:'nearest'});
   if(!keep)history.pushState(null,'','#'+S[i].id);scrollTo(0,0)}
 function fromHash(){var i=S.findIndex(function(s){return '#'+s.id===location.hash});go(i<0?0:i,true)}
 addEventListener('popstate',fromHash);
-$('#list').addEventListener('click',function(e){var b=e.target.closest('[data-i]');if(b){go(+b.dataset.i);if(innerWidth<=900)shut(true)}});
+$('#list').addEventListener('click',function(e){var b=e.target.closest('[data-i]');if(b){go(+b.dataset.i);if(SP.matches)shut(true)}});
 $('#prev').onclick=function(){go(cur-1)};$('#next').onclick=function(){go(cur+1)};
-function shut(v){document.body.classList.toggle('shut',v);$('#pull').textContent=v?'ひらく':'とじる';$('#pull').setAttribute('aria-expanded',String(!v));mem.set('shut',v)}
+function shut(v){document.body.classList.toggle('shut',v);$('#pull').textContent=v?'ひらく':'とじる';$('#pull').setAttribute('aria-expanded',String(!v));$('#toc').setAttribute('aria-expanded',String(!v));
+  $('main').inert=$('#foot').inert=SP.matches&&!v;if(!SP.matches)mem.set('shut',v)}
+$('#toc').onclick=function(){hidePop();shut(false);$('#list [aria-current]').scrollIntoView({block:'center'});$('#menuClose').focus({preventScroll:true})};
+$('#menuClose').onclick=$('#shade').onclick=function(){shut(true);$('#toc').focus({preventScroll:true})};
+SP.addEventListener('change',function(){shut(SP.matches||mem.get('shut',false));hidePop()});
 $('#pull').onclick=function(){shut(!document.body.classList.contains('shut'))};
 addEventListener('keydown',function(e){if(e.ctrlKey||e.altKey||e.metaKey||e.target.matches('input'))return;
-  if(e.key==='ArrowRight')go(cur+1);else if(e.key==='ArrowLeft')go(cur-1);else if(e.key==='m'||e.key==='M')$('#pull').click();else if(e.key==='Escape')hidePop()});
-function fs(n){document.documentElement.style.setProperty('--fs',n+'px');$$('[data-fs]').forEach(function(b){b.classList.toggle('on',+b.dataset.fs===n)});mem.set('fs',n)}
+  if(e.key==='ArrowRight')go(cur+1);else if(e.key==='ArrowLeft')go(cur-1);else if(e.key==='m'||e.key==='M')$('#pull').click();else if(e.key==='Escape'){hidePop();if(SP.matches&&!document.body.classList.contains('shut'))$('#menuClose').click()}});
+// スマホは画面が近いので、同じ「小・中・大」でも少し小さくする。覚える場所も分ける
+if(SP.matches)$$('[data-fs]').forEach(function(b,i){b.dataset.fs=[15,17,20][i]});
+var fsKey=SP.matches?'fsSp':'fs';
+function fs(n){document.documentElement.style.setProperty('--fs',n+'px');$$('[data-fs]').forEach(function(b){b.classList.toggle('on',+b.dataset.fs===n)});mem.set(fsKey,n)}
 $$('[data-fs]').forEach(function(b){b.onclick=function(){fs(+b.dataset.fs)}});
+if(!document.documentElement.requestFullscreen)$('#full').classList.add('hide'); // iPhone は全画面にできない
 $('#full').onclick=function(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen()};
 document.addEventListener('fullscreenchange',function(){$('#full').textContent=document.fullscreenElement?'全画面をやめる':'全画面にする'});
 
@@ -733,7 +830,7 @@ var HUD=[['ライフ（体力）','赤い玉。敵に当たると減ります。
  +'<circle cx="640" cy="148" r="15" fill="#92a89f"/><path d="M618 186q0-26 22-26t22 26z" fill="#92a89f"/><rect x="612" y="118" width="56" height="6" fill="#5c1626"/><rect x="612" y="118" width="36" height="6" fill="#e2556b"/>'
  +'<rect x="243" y="236" width="94" height="27" fill="#101513" stroke="#a3a3ff"/><text x="290" y="255" fill="#a3a3ff" font-size="15" text-anchor="middle">青い弓</text>'
  +'<path d="M775 60h36v-22h34v50h-24v24h-46z" fill="none" stroke="#b3cdc2" stroke-width="3"/><circle cx="811" cy="75" r="5" fill="#d9ae55"/>';
- $('#hud').innerHTML=s+HUD.map(function(h){return '<g class="h"><circle class="ring" cx="'+h[2]+'" cy="'+h[3]+'" r="'+h[4]+'"/><circle cx="'+h[2]+'" cy="'+h[3]+'" r="'+h[4]+'" fill="transparent"/></g>'}).join('');
+ $('#hud').innerHTML=s+HUD.map(function(h){return '<g class="h"><circle class="ring" cx="'+h[2]+'" cy="'+h[3]+'" r="'+h[4]+'"/><circle cx="'+h[2]+'" cy="'+h[3]+'" r="'+Math.max(h[4],60)+'" fill="transparent"/></g>'}).join('');
  var show=function(i){$$('#hud .h').forEach(function(g,k){g.classList.toggle('on',k===i)});$('#hudSay').innerHTML='<h2 style="margin:1rem 0 .2rem">'+HUD[i][0]+'</h2><p>'+HUD[i][1]+'</p>'};
  $$('#hud .h').forEach(function(g,i){press(g,HUD[i][0],function(){show(i)})});show(0)})();
 
@@ -763,11 +860,21 @@ var C=[
   $('#cd').innerHTML='<h2>'+c.n+'</h2><p class="small" style="margin:0 0 .5rem">'+c.s+(c.easy?'。はじめてでも選びやすい':'')+'</p><p>'+c.d+'</p>'
   +[['筋力','#d8475f'],['器用さ','#3daa78'],['知性','#5583dd']].map(function(b,k){return '<div class="bar"><span>'+b[0]+'</span><i style="width:'+Math.round(c.a[k]/15*100)+'%;background:'+b[1]+'"></i></div>'}).join('')
   +'<dl><dt>こんな人に</dt><dd>'+c.f+'</dd><dt>主な武器</dt><dd>'+c.arm+'</dd><dt>代表的な技</dt><dd>'+c.k+'</dd><dt>なれる上級職</dt><dd>'+c.up+'</dd></dl>'}
- G.forEach(function(g,i){press(g,C[i].n,function(){show(i)})});
+ G.forEach(function(g,i){press(g,C[i].n,function(e){show(i);if(SP.matches&&e)$('#cd').scrollIntoView({block:'nearest',behavior:'smooth'})})});
  $$('#want button').forEach(function(b){b.onclick=function(){$$('#want button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});
   G.forEach(function(g,k){g.classList.toggle('dim',!ok(C[k],b.dataset.w))});
   var on=G.findIndex(function(g){return g.classList.contains('on')});if(!ok(C[on],b.dataset.w))show(C.findIndex(function(c){return ok(c,b.dataset.w)}))}});
  show(0)})();
+
+/* 列が多い表は、スマホではカードにする。見出しの言葉を各マスに付けておき、切り替えは CSS で行う */
+function cards(t){var R=$$('tr',t),th=$$('th',R[0]),n=R[R.length-1].children.length,
+  len=Math.max.apply(null,R.map(function(r){return r.textContent.trim().length}));
+  if(n<3||(n===3&&len<=22&&!t.closest('#move')))return;
+  t.classList.add('cards');
+  if(th.length)t.style.setProperty('--lw',Math.min(8.3,Math.max(4.5,Math.max.apply(null,th.slice(1).map(function(h){return h.textContent.length}))+.4))+'em');if(th.length)R[0].classList.add('th');
+  R.forEach(function(r){$$('td',r).forEach(function(d,i){if(!d.childNodes.length)return;
+    var v=document.createElement('span');v.className='v';while(d.firstChild)v.appendChild(d.firstChild);d.appendChild(v);
+    if(th[i]&&(i||/^[0-9〜・]+/.test(v.textContent)))d.dataset.l=th[i].textContent})})}
 
 /* スキルの表 */
 var K=[['スパーク','杖の魔法','電気の火花がいくつも、ふらふらと飛び回る',['スペル','投射物','雷','持続時間']],
@@ -783,7 +890,7 @@ var K=[['スパーク','杖の魔法','電気の火花がいくつも、ふら�
 (function(){var T=['全部','スペル','アタック','投射物','範囲効果','持続時間','ミニオン'];
  $('#skf').innerHTML=T.map(function(t){return '<button>'+t+'</button>'}).join('');
  function f(t){$$('#skf button').forEach(function(b){b.setAttribute('aria-pressed',b.textContent===t)});
-  $('#skt').innerHTML='<tr><th>技の名前</th><th>使う物</th><th>どうなる？</th><th>札（タグ）</th></tr>'+K.filter(function(k){return t==='全部'||k[3].indexOf(t)>=0}).map(function(k){return '<tr><td>'+k[0]+'</td><td>'+k[1]+'</td><td>'+k[2]+'</td><td>'+k[3].map(function(x){return '<span class="tag">'+x+'</span>'}).join('')+'</td></tr>'}).join('')}
+  $('#skt').innerHTML='<tr><th>技の名前</th><th>使う物</th><th>どうなる？</th><th>札（タグ）</th></tr>'+K.filter(function(k){return t==='全部'||k[3].indexOf(t)>=0}).map(function(k){return '<tr><td>'+k[0]+'</td><td>'+k[1]+'</td><td>'+k[2]+'</td><td>'+k[3].map(function(x){return '<span class="tag">'+x+'</span>'}).join('')+'</td></tr>'}).join('');cards($('#skt'))}
  $$('#skf button').forEach(function(b){b.onclick=function(){f(b.textContent)}});f('全部')})();
 $('#spt').innerHTML='<tr><th>名前</th><th>付けると</th><th>代わりに</th><th>合う札</th></tr>'+[
 ['マルチショット I','飛ぶものが2つ増える','ダメージが35%、使う速さが20%下がる','投射物'],
@@ -797,6 +904,8 @@ $('#spt').innerHTML='<tr><th>名前</th><th>付けると</th><th>代わりに</t
 ['持続時間延長 I','効果が30%長く続く','マナを20%多く使う','持続時間'],
 ['コスト軽減 I','使うマナが30%減る','なし（スピリットの技には使えない）','指定なし']
 ].map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td><span class="tag">'+r[3]+'</span></td></tr>'}).join('');
+
+$$('main table').forEach(function(t){if(!t.classList.contains('cards'))cards(t)});
 
 /* サポートの実験 */
 var LS=[{n:'ファイヤーボール',g:'r',t:['スペル','投射物','範囲効果','火']},{n:'スパーク',g:'b',t:['スペル','投射物','雷','持続時間']},{n:'ライトニングアロー',g:'g',t:['アタック','投射物','範囲効果','雷']}];
@@ -862,11 +971,13 @@ drawLab();say('まずは、何も付けていないファイヤーボール。�
   $('#spb').style.width=u/60*100+'%';$('#sps').textContent=m||(u?'60のうち、'+u+'を使っています。':'技を押して、オンにしてみましょう。')}d()})();
 
 /* 練習用のツリー */
-(function(){var N=[['スタート',400,350],['攻撃 +',300,290],['攻撃 +',200,240],['速さ +',110,170],['大きな攻撃',170,75,1],['ライフ +',400,255],['ライフ +',400,165],['大きな守り',400,65,1],['マナ +',500,290],['魔法 +',600,240],['範囲 +',690,170],['大きな魔法',630,75,1]],
- E=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[0,8],[8,9],[9,10],[10,11],[2,6],[6,9]],on=[0],MAX=6;
+(function(){var tall=SP.matches?1.45:1; // スマホでは縦に広げて、文字の重なりを防ぐ
+ if(SP.matches)$('#tree').setAttribute('viewBox','40 40 720 530');
+ var N=[['スタート',400,350],['攻撃 +',300,290],['攻撃 +',200,240],['速さ +',110,170],['大きな攻撃',170,75,1],['ライフ +',400,255],['ライフ +',400,165],['大きな守り',400,65,1],['マナ +',500,290],['魔法 +',600,240],['範囲 +',690,170],['大きな魔法',630,75,1]],
+ E=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[0,8],[8,9],[9,10],[10,11],[2,6],[6,9]],on=[0],MAX=6;N.forEach(function(n){n[2]*=tall});
  function reach(set){var r=[0],ch=true;while(ch){ch=false;E.forEach(function(e){[[0,1],[1,0]].forEach(function(p){var a=e[p[0]],b=e[p[1]];if(r.indexOf(a)>=0&&set.indexOf(b)>=0&&r.indexOf(b)<0){r.push(b);ch=true}})})}return r}
  function next(i){return E.some(function(e){return (e[0]===i&&on.indexOf(e[1])>=0)||(e[1]===i&&on.indexOf(e[0])>=0)})}
- $('#tree').innerHTML=E.map(function(e){return '<line x1="'+N[e[0]][1]+'" y1="'+N[e[0]][2]+'" x2="'+N[e[1]][1]+'" y2="'+N[e[1]][2]+'"/>'}).join('')+N.map(function(n){return '<g class="p" transform="translate('+n[1]+' '+n[2]+')"><circle r="'+(n[3]?30:19)+'"/><text y="'+(n[3]?50:38)+'">'+n[0]+'</text></g>'}).join('');
+ $('#tree').innerHTML=E.map(function(e){return '<line x1="'+N[e[0]][1]+'" y1="'+N[e[0]][2]+'" x2="'+N[e[1]][1]+'" y2="'+N[e[1]][2]+'"/>'}).join('')+N.map(function(n){return '<g class="p" transform="translate('+n[1]+' '+n[2]+')"><circle class="hit" r="38"/><circle r="'+(n[3]?30:19)+'"/><text y="'+(n[3]?50:38)+'">'+n[0]+'</text></g>'}).join('');
  function d(m){var left=MAX-on.length+1;$('#ptLeft').textContent='残り '+left+' ポイント';$('#ptSay').textContent=m||'目標の大きい丸を決めて、そこまで進んでみましょう。';
   $$('#tree .p').forEach(function(g,i){g.classList.toggle('on',on.indexOf(i)>=0);g.classList.toggle('can',next(i))});
   $$('#tree line').forEach(function(l,i){l.classList.toggle('on',on.indexOf(E[i][0])>=0&&on.indexOf(E[i][1])>=0)})}
@@ -944,7 +1055,7 @@ var SD=[
   for(var p;(p=$('#spk [aria-pressed=true]'));)p.click();
   document.dispatchEvent(new Event('backtostart'));go(0)}})();
 
-fs(mem.get('fs',20));dev(mem.get('dev','ps'));shut(innerWidth<=900||mem.get('shut',false));fromHash();
+fs(mem.get(fsKey,SP.matches?17:20));dev(mem.get('dev','ps'));shut(SP.matches||mem.get('shut',false));fromHash();
 </script>
 </body>
 </html>
